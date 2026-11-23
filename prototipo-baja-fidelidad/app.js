@@ -85,13 +85,13 @@
   function piggy() {
     return (
       '<div class="piggy-wrap" aria-hidden="true"><svg width="52" height="52" viewBox="0 0 64 64">' +
-      '<ellipse cx="32" cy="36" rx="20" ry="15" fill="none" stroke="#1a1a1a" stroke-width="2"/>' +
-      '<circle cx="22" cy="18" r="6" fill="none" stroke="#1a1a1a" stroke-width="2"/>' +
-      '<ellipse cx="50" cy="36" rx="6" ry="5" fill="none" stroke="#1a1a1a" stroke-width="2"/>' +
-      '<circle cx="26" cy="32" r="1.6" fill="#1a1a1a"/>' +
-      '<line x1="24" y1="28" x2="38" y2="28" stroke="#1a1a1a" stroke-width="1.5"/>' +
-      '<line x1="22" y1="50" x2="22" y2="56" stroke="#1a1a1a" stroke-width="2"/>' +
-      '<line x1="40" y1="50" x2="40" y2="56" stroke="#1a1a1a" stroke-width="2"/>' +
+      '<ellipse cx="32" cy="36" rx="20" ry="15" fill="none" stroke="currentColor" stroke-width="2"/>' +
+      '<circle cx="22" cy="18" r="6" fill="none" stroke="#b8613a" stroke-width="2"/>' +
+      '<ellipse cx="50" cy="36" rx="6" ry="5" fill="none" stroke="currentColor" stroke-width="2"/>' +
+      '<circle cx="26" cy="32" r="1.6" fill="currentColor"/>' +
+      '<line x1="24" y1="28" x2="38" y2="28" stroke="currentColor" stroke-width="1.5"/>' +
+      '<line x1="22" y1="50" x2="22" y2="56" stroke="currentColor" stroke-width="2"/>' +
+      '<line x1="40" y1="50" x2="40" y2="56" stroke="currentColor" stroke-width="2"/>' +
       "</svg></div>"
     );
   }
@@ -366,9 +366,16 @@
     }
   }
 
-  function render() {
+  function render(animate) {
     var html = screens()[state.screen];
-    document.getElementById("screen").innerHTML = html;
+    var screenEl = document.getElementById("screen");
+    screenEl.innerHTML = html;
+    if (animate !== false) {
+      screenEl.classList.remove("is-in");
+      void screenEl.offsetWidth;
+      screenEl.classList.add("is-in");
+      screenEl.scrollTop = 0;
+    }
     renderTabs();
     var jump = document.getElementById("jump");
     if (jump.value !== state.screen) jump.value = state.screen;
@@ -378,6 +385,8 @@
     prev.disabled = idx <= 0;
     next.disabled = idx >= ORDER.length - 1;
     next.textContent = idx >= ORDER.length - 1 ? "Fin del recorrido" : "Siguiente";
+    var meta = document.getElementById("dock-meta");
+    if (meta) meta.textContent = idx + 1 + " / " + ORDER.length;
   }
 
   document.getElementById("jump").addEventListener("change", function (e) {
@@ -400,7 +409,7 @@
       var value = target.getAttribute("data-value");
       if (key === "usoSpotify" || key === "usoGym") {
         state[key] = value;
-        render();
+        render(false);
       }
       return;
     }
