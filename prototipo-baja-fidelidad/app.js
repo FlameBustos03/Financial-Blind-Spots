@@ -83,17 +83,11 @@
   }
 
   function piggy() {
-    return (
-      '<div class="piggy-wrap" aria-hidden="true"><svg width="52" height="52" viewBox="0 0 64 64">' +
-      '<ellipse cx="32" cy="36" rx="20" ry="15" fill="none" stroke="currentColor" stroke-width="2"/>' +
-      '<circle cx="22" cy="18" r="6" fill="none" stroke="#b8613a" stroke-width="2"/>' +
-      '<ellipse cx="50" cy="36" rx="6" ry="5" fill="none" stroke="currentColor" stroke-width="2"/>' +
-      '<circle cx="26" cy="32" r="1.6" fill="currentColor"/>' +
-      '<line x1="24" y1="28" x2="38" y2="28" stroke="currentColor" stroke-width="1.5"/>' +
-      '<line x1="22" y1="50" x2="22" y2="56" stroke="currentColor" stroke-width="2"/>' +
-      '<line x1="40" y1="50" x2="40" y2="56" stroke="currentColor" stroke-width="2"/>' +
-      "</svg></div>"
-    );
+    return '<img class="logo-phone" src="img/logo-fbs.jpg" alt="Logotipo de Financial Blind Spots">';
+  }
+
+  function scene(src, alt) {
+    return '<img class="scene" src="' + src + '" alt="' + escapeHtml(alt) + '">';
   }
 
   function chip(name, value, current, label) {
@@ -126,6 +120,7 @@
       "</div>";
 
     s.como =
+      scene("img/idea-fbs.jpg", "Cuaderno, café y teléfono sobre un escritorio claro") +
       "<h3>Cómo funciona</h3>" +
       "<p>Esta no es otra app para anotar ingresos y gastos. Buscamos patrones de consumo, fugas de dinero y hábitos que suelen pasar desapercibidos.</p>" +
       note("En esta primera versión tú registras la información de forma voluntaria. No pedimos contraseñas ni acceso a tu banco.") +
@@ -137,6 +132,7 @@
       '<button type="button" class="btn" data-go="registro">Ver el ejemplo de Valeria</button>';
 
     s.registro =
+      scene("img/paso-03.jpg", "Registro a mano de ingresos y gastos") +
       '<div class="kicker">Ejemplo · Noviembre 2026</div>' +
       "<h3>Datos de Valeria</h3>" +
       "<p>21 años, estudiante universitaria. Administra su apoyo familiar y lo que gana los fines de semana.</p>" +
@@ -191,6 +187,7 @@
       spot("futuro", "Predicción", "En dos semanas podrías ir justa de dinero", "El disponible de hoy no cuenta lo que ya viene.");
 
     s.gastos =
+      scene("img/paso-02.jpg", "Café, snack y recibos de gastos pequeños") +
       '<div class="kicker">Detección · Fuga de dinero</div>' +
       "<h3>Gastos pequeños recurrentes</h3>" +
       "<p>Cada café se siente barato. Juntos ya no lo son. Revisar compra por compra no dejaba ver este acumulado.</p>" +
@@ -203,6 +200,7 @@
       '<button type="button" class="btn-ghost" data-go="suscripciones">Ver suscripciones</button>';
 
     s.suscripciones =
+      scene("img/paso-04.jpg", "Lupa sobre un café y audífonos de una suscripción") +
       '<div class="kicker">Detección · Pagos recurrentes</div>' +
       "<h3>Suscripciones</h3>" +
       "<p>Detectamos la recurrencia. Tú nos dices si de verdad te sirven: así señalamos las que podrían estar de más.</p>" +
@@ -227,6 +225,7 @@
       '<button type="button" class="btn-ghost" data-go="impulsivas">Ver compras impulsivas</button>';
 
     s.impulsivas =
+      scene("img/paso-05.jpg", "Bolsa y entrega de una compra no planeada") +
       '<div class="kicker">Comportamiento · Compras no planeadas</div>' +
       "<h3>Compras impulsivas</h3>" +
       "<p>Este mes las compras no planeadas subieron 42% frente a octubre: de $600 a $850. La idea no es solo ver el total, sino qué las detona.</p>" +
@@ -256,6 +255,7 @@
       '<button type="button" class="btn-ghost" data-go="futuro">Ver visibilidad futura</button>';
 
     s.futuro =
+      scene("img/paso-06.jpg", "Alcancía y calendario para mirar las próximas semanas") +
       '<div class="kicker">Predicción · Visibilidad a futuro</div>' +
       "<h3>Hoy te alcanza. ¿Y en dos semanas?</h3>" +
       "<p>Tienes " +
