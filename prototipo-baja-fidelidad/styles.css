@@ -13,6 +13,7 @@
   --chip: #f8e2d0;
   --copper: #e36a1f;
   --copper-deep: #c24e0e;
+  --peach: #f8e2d0;
   --sage: #f8e2d0;
   --sage-ink: #c24e0e;
   --radius: 18px;
@@ -73,14 +74,15 @@ header.page-head {
   box-shadow: 0 14px 28px rgba(227, 106, 31, 0.16);
 }
 .idea-photo {
-  width: min(100%, 760px);
-  max-height: 340px;
+  width: 100%;
+  height: 210px;
   object-fit: cover;
   border-radius: 18px;
   display: block;
-  margin: 4px 0 18px;
+  margin: 0 0 16px;
   border: 1px solid var(--hair);
 }
+.split-copy p:last-child { margin-bottom: 0; }
 .scene {
   width: 100%;
   height: 128px;
@@ -107,20 +109,19 @@ header.page-head {
   text-transform: uppercase;
   color: var(--copper-deep);
 }
+.hero-copy { min-width: 0; }
 header.page-head h1 {
   font-family: var(--serif);
-  font-size: clamp(2rem, 4vw, 3.15rem);
+  font-size: clamp(1.85rem, 7vw, 2.4rem);
   font-weight: 700;
   letter-spacing: 0;
   line-height: 1.05;
-  margin: 0;
-  max-width: 14ch;
+  margin: 0 0 8px;
 }
 header.page-head .lede {
   margin: 0;
-  max-width: 62ch;
   color: var(--muted);
-  font-size: 1.12rem;
+  font-size: 1.05rem;
   text-align: justify;
   hyphens: auto;
 }
@@ -134,7 +135,6 @@ header.page-head .lede {
   box-shadow: var(--shadow);
   border: 1px solid transparent;
   border-left: 4px solid var(--copper);
-  max-width: 72ch;
 }
 .callout {
   text-align: justify;
@@ -157,13 +157,14 @@ section h2 {
   letter-spacing: -0.03em;
   margin: 0 0 10px;
 }
-section p { margin: 0 0 12px; max-width: 68ch; color: var(--ink); text-align: justify; hyphens: auto; }
-.caption { color: var(--faint); font-size: 1rem; margin: 0 0 18px; max-width: 68ch; text-align: justify; hyphens: auto; }
+section p { margin: 0 0 12px; color: var(--ink); text-align: justify; hyphens: auto; }
+.caption { color: var(--faint); font-size: 1rem; margin: 0 0 18px; text-align: justify; hyphens: auto; }
+.section-head { margin-bottom: 8px; }
 
 .storyboard {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 18px;
+  grid-template-columns: 1fr;
+  gap: 16px;
 }
 .card {
   background: var(--paper);
@@ -657,16 +658,78 @@ select {
   cursor: not-allowed;
 }
 
-@media (max-width: 800px) {
+@media (max-width: 959px) {
   .wrap { width: min(1080px, calc(100% - 28px)); }
   header.page-head { padding-top: 28px; }
-  .brand-lockup { align-items: flex-start; }
-  .logo { width: 84px; height: 84px; border-radius: 22px; }
-  .storyboard { grid-template-columns: 1fr; }
-  .dock { grid-template-columns: 1fr auto 1fr; }
+  .brand-lockup { align-items: flex-start; gap: 14px; }
+  .logo { width: 76px; height: 76px; border-radius: 20px; }
+  .card .art { height: 210px; }
 }
-@media (min-width: 801px) and (max-width: 980px) {
-  .storyboard { grid-template-columns: repeat(2, 1fr); }
+
+@media (min-width: 960px) {
+  body { padding-bottom: 48px; }
+  .wrap { width: min(1180px, calc(100% - 72px)); }
+  header.page-head { padding-top: 56px; }
+  .brand-lockup { align-items: center; gap: 28px; margin-bottom: 0; }
+  .logo { width: 132px; height: 132px; border-radius: 32px; }
+  header.page-head h1 {
+    font-size: 3.35rem;
+    margin-bottom: 10px;
+    white-space: nowrap;
+  }
+  header.page-head .lede { font-size: 1.2rem; max-width: 68ch; }
+  .callout { margin-top: 36px; padding: 22px 28px; }
+  .split {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    grid-template-areas:
+      "title photo"
+      "copy photo";
+    column-gap: 48px;
+    row-gap: 12px;
+    align-items: start;
+  }
+  .split > h2 { grid-area: title; margin-bottom: 0; }
+  .split-copy { grid-area: copy; }
+  .split .idea-photo {
+    grid-area: photo;
+    align-self: stretch;
+    width: 100%;
+    height: 100%;
+    min-height: 360px;
+    margin: 0;
+  }
+  .section-head {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 36px;
+    align-items: end;
+    margin-bottom: 22px;
+  }
+  .section-head h2,
+  .section-head .caption { margin: 0; }
+  .storyboard {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+  }
+  .proto {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 420px;
+    gap: 64px;
+    align-items: center;
+  }
+  .proto-copy { padding-top: 0; }
+  .phone-wrap { position: sticky; top: 28px; }
+  .phone { height: min(740px, calc(100dvh - 56px)); }
+  .dock {
+    position: static;
+    left: auto;
+    bottom: auto;
+    transform: none;
+    width: 100%;
+    margin-top: 18px;
+  }
+  .controls { margin-bottom: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .screen.is-in,

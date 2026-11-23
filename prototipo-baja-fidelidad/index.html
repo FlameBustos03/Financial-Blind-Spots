@@ -13,12 +13,12 @@
     <header class="page-head">
       <div class="brand-lockup">
         <img class="logo" src="img/logo-fbs.jpg" width="112" height="112" alt="Logotipo de Financial Blind Spots, una alcancía en naranja sobre blanco pastel">
-        <div>
+        <div class="hero-copy">
           <p class="eyebrow">Prototipo de baja fidelidad</p>
           <h1>Financial Blind Spots</h1>
+          <p class="lede">Prototipo de baja fidelidad para mostrar a usuarios: el recorrido de Valeria y pantallas tocables que revelan gastos y hábitos que suelen pasar desapercibidos.</p>
         </div>
       </div>
-      <p class="lede">Prototipo de baja fidelidad para mostrar a usuarios: el recorrido de Valeria y pantallas tocables que revelan gastos y hábitos que suelen pasar desapercibidos.</p>
     </header>
 
     <div class="callout">
@@ -26,16 +26,20 @@
       Los datos son un ejemplo para que puedas recorrer la idea y decirnos qué se entiende, qué falta y qué te resultaría útil de verdad. Nada de lo que toques se guarda.
     </div>
 
-    <section id="idea">
+    <section id="idea" class="split">
       <h2>Qué es esta idea</h2>
       <img class="idea-photo" src="img/idea-fbs.jpg" alt="Escritorio de estudiante con cuaderno, café y un listón naranja">
-      <p>Financial Blind Spots no es otra app para anotar ingresos y gastos. Es una herramienta pensada para estudiantes universitarios que administran su propio dinero —beca, apoyo familiar, trabajo o lo que usen día a día— y que ayuda a descubrir patrones de consumo, fugas de dinero y hábitos que normalmente no se ven.</p>
-      <p>La promesa es simple: detectar fugas de dinero, entender tus hábitos y planificar tu futuro. En esta primera versión tú registras la información; no hace falta conectar el banco ni entregar contraseñas.</p>
+      <div class="split-copy">
+        <p>Financial Blind Spots no es otra app para anotar ingresos y gastos. Es una herramienta pensada para estudiantes universitarios que administran su propio dinero —beca, apoyo familiar, trabajo o lo que usen día a día— y que ayuda a descubrir patrones de consumo, fugas de dinero y hábitos que normalmente no se ven.</p>
+        <p>La promesa es simple: detectar fugas de dinero, entender tus hábitos y planificar tu futuro. En esta primera versión tú registras la información; no hace falta conectar el banco ni entregar contraseñas.</p>
+      </div>
     </section>
 
     <section id="storyboard">
-      <h2>La historia de Valeria</h2>
-      <p class="caption">Storyboard del recorrido. Valeria tiene 21 años, es estudiante universitaria y administra su apoyo familiar más lo que gana los fines de semana.</p>
+      <div class="section-head">
+        <h2>La historia de Valeria</h2>
+        <p class="caption">Storyboard del recorrido. Valeria tiene 21 años, es estudiante universitaria y administra su apoyo familiar más lo que gana los fines de semana.</p>
+      </div>
       <div class="storyboard">
         <article class="card">
           <div class="art">
@@ -88,7 +92,8 @@
       </div>
     </section>
 
-    <section id="prototipo">
+    <section id="prototipo" class="proto">
+      <div class="proto-copy">
       <h2>Prototipo tocable</h2>
       <p>Recorre las diez pantallas como si fueran el celular de Valeria. Puedes seguir el orden con Siguiente o saltar a una pantalla. En Suscripciones puedes marcar si ella sí usa cada servicio.</p>
       <div class="controls">
@@ -108,6 +113,12 @@
           </select>
         </label>
       </div>
+      <nav class="dock" aria-label="Recorrido del prototipo">
+        <button type="button" class="prev" id="prev">Anterior</button>
+        <p class="dock-meta" id="dock-meta">1 / 10</p>
+        <button type="button" class="next" id="next">Siguiente</button>
+      </nav>
+      </div>
       <div class="phone-wrap">
         <div class="stage">
         <div class="phone" id="phone" aria-live="polite">
@@ -119,12 +130,6 @@
       </div>
     </section>
   </div>
-
-  <nav class="dock" aria-label="Recorrido del prototipo">
-    <button type="button" class="prev" id="prev">Anterior</button>
-    <p class="dock-meta" id="dock-meta">1 / 10</p>
-    <button type="button" class="next" id="next">Siguiente</button>
-  </nav>
 
   <script src="app.js"></script>
 </body>
