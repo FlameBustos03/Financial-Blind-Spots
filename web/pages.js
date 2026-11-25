@@ -35,16 +35,15 @@ window.FBSPages = function (state, api) {
       "</div></div>";
 
     s.inicio =
-      '<p class="kicker">Noviembre 2026</p><h1>Hola, Valeria</h1>' +
-      readout("Te queda este mes", 1203, "Es la cifra que se ve tranquila. Lo de abajo es lo que esa cifra no cuenta.") +
-      note("Encontramos 5 puntos ciegos en tu mes. No es que no registres tu dinero: es que algunos comportamientos se ven claros solo cuando se juntan.") +
-      '<div class="spots">' +
+      '<div class="dash"><header class="dash-head"><div><p class="kicker">Noviembre 2026</p><h1>Hola, Valeria</h1></div></header>' +
+      '<section class="figure-panel">' + readout("Te queda este mes", 1203, "Es la cifra que se ve tranquila. Al lado está lo que esa cifra no cuenta.") + "</section>" +
+      '<section class="findings"><div class="findings-head"><h2>Cinco puntos ciegos</h2><p>No es que no registres tu dinero: es que algunos comportamientos se ven claros solo cuando se juntan.</p></div><div class="spots">' +
       spot("gastos", "Detección", "Gastos pequeños que no ves", "Cafés y Oxxo suman " + mxn(1530) + " este mes.") +
       spot("suscripciones", "Detección", "Suscripciones poco usadas", mxn(fugaSubs()) + " en servicios que casi no usas.") +
       spot("impulsivas", "Comportamiento", "Compras impulsivas", "+42% frente a octubre. Hay detonantes que se repiten.") +
       spot("habitos", "Comportamiento", "Tu capacidad de ahorro se está reduciendo", "Subieron tus ingresos, pero también el estilo de vida.") +
       spot("futuro", "Predicción", "En dos semanas podrías ir justa de dinero", "El disponible de hoy no cuenta lo que ya viene.") +
-      "</div>";
+      "</div></section></div>";
 
     s.gastos =
       detail("img/paso-02.jpg", "Café, snack y recibos de gastos pequeños",
