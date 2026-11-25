@@ -13,7 +13,9 @@
   --line: var(--charcoal);
   --deep: var(--gold);
   --serif: "Times New Roman", Times, "Liberation Serif", serif;
-  --shadow: 0 18px 40px rgba(28, 25, 23, 0.08);
+  --shadow: 0 1px 0 rgba(28, 25, 23, 0.04), 0 18px 40px rgba(28, 25, 23, 0.07);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --fast: 180ms;
 }
 
 * { box-sizing: border-box; }
@@ -32,7 +34,11 @@ body {
 img { max-width: 100%; display: block; }
 button, a { font-family: inherit; }
 button { cursor: pointer; }
-:focus-visible { outline: 2px solid var(--charcoal); outline-offset: 3px; }
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 5px rgba(198, 176, 122, 0.28);
+}
 .num { font-variant-numeric: tabular-nums; }
 
 .top, .mob-bar {
@@ -85,11 +91,12 @@ button { cursor: pointer; }
 h1, h2, .spot, .row, .btn, .btn-ghost, .chip, nav { text-align: left; hyphens: manual; }
 h1 {
   font-size: 2.15rem;
-  line-height: 1.08;
-  font-weight: 700;
+  line-height: 1.05;
+  font-weight: 500;
+  letter-spacing: -0.02em;
   margin: 8px 0 12px;
 }
-h2 { font-size: 1.85rem; line-height: 1.12; margin: 0 0 12px; }
+h2 { font-size: 1.7rem; line-height: 1.12; font-weight: 500; letter-spacing: -0.015em; margin: 0 0 12px; }
 .eyebrow, .kicker {
   margin: 0;
   color: var(--deep);
@@ -637,4 +644,25 @@ html.is-entry { scroll-snap-type: y mandatory; }
 @media (min-width: 960px) {
   .readout-num { font-size: 4.2rem; }
   .duo { grid-template-columns: 1fr 1fr; gap: 28px; }
+}
+
+button, a, .spot, .chip, .side button, .login-mark, .figure-panel, .login-card, .panel, .sub-card {
+  transition: background-color var(--fast) var(--ease), color var(--fast) var(--ease), border-color var(--fast) var(--ease), box-shadow var(--fast) var(--ease), transform var(--fast) var(--ease);
+}
+.btn:hover, .login .btn:hover { transform: translateY(-1px); box-shadow: 0 12px 26px rgba(227, 106, 31, 0.22); }
+.btn:active, .login .btn:active { transform: translateY(0); box-shadow: none; }
+.figure-panel, .login-card, .panel, .sub-card, .cookie-wall .btn {
+  box-shadow: var(--shadow);
+}
+.login-mark { box-shadow: 0 0 0 1px var(--charcoal), 0 0 0 10px var(--bg), 0 0 0 11px var(--gold), 0 18px 40px rgba(28, 25, 23, 0.08); }
+.side button:hover { color: var(--charcoal); background: rgba(198, 176, 122, 0.14); }
+.chip:hover { border-color: var(--gold); }
+.hero-photo, .scene, .plate { transition: transform 400ms var(--ease), box-shadow var(--fast) var(--ease); }
+.dash { animation: rise 520ms var(--ease); }
+@keyframes rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }
