@@ -23,6 +23,7 @@
     cookieNote: ""
   };
   try { state.cookies = sessionStorage.getItem("fbs-cookies") === "1"; } catch (err) { state.cookies = false; }
+  try { state.entered = sessionStorage.getItem("fbs-in") === "1"; } catch (err2) { state.entered = false; }
 
   function mxn(n) {
     return "$" + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
@@ -272,12 +273,13 @@
   }
 
   function go(id) {
+    if (!state.entered && id !== "login") id = "login";
     if (ORDER.indexOf(id) === -1) return;
+    state.screen = id;
     if (location.hash !== "#" + id) {
       location.hash = id;
       return;
     }
-    state.screen = id;
     render();
   }
 
@@ -330,14 +332,15 @@
         return;
       }
     }
+    state.entered = true;
+    try { sessionStorage.setItem("fbs-in", "1"); } catch (err) {}
     go("guia");
   }
 
   window.addEventListener("hashchange", function () {
     var id = (location.hash || "#login").slice(1);
     if (ORDER.indexOf(id) === -1) id = "login";
-    state.screen = id;
-    render();
+    go(id);
   });
 
   document.getElementById("app").addEventListener("submit", function (e) {
@@ -354,8 +357,7 @@
         state.cookies = true;
         state.cookieNote = "";
         try { sessionStorage.setItem("fbs-cookies", "1"); } catch (err) {}
-        if (state.screen !== "login" && state.screen !== "guia") state.screen = state.screen;
-        else state.screen = "login";
+        if (!state.entered) state.screen = "login";
         render();
       } else {
         state.cookieNote = "Para ver el inicio de sesión hay que aceptar las cookies de esta sesión.";
@@ -392,6 +394,7 @@
   });
 
   var start = (location.hash || "#login").slice(1);
+  if (!state.entered) start = "login";
   state.screen = ORDER.indexOf(start) === -1 ? "login" : start;
   if (location.hash !== "#" + state.screen) location.hash = state.screen;
   else render();
