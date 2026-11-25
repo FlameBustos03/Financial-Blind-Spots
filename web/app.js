@@ -2,7 +2,7 @@
   "use strict";
 
   var ORDER = [
-    "bienvenida", "como", "registro", "inicio", "gastos",
+    "login", "guia", "bienvenida", "como", "registro", "inicio", "gastos",
     "suscripciones", "impulsivas", "habitos", "futuro", "oportunidad"
   ];
 
@@ -11,7 +11,18 @@
     habitos: 1, futuro: 1, oportunidad: 1
   };
 
-  var state = { screen: "bienvenida", usoSpotify: "poco", usoGym: "poco" };
+  var state = {
+    screen: "login",
+    usoSpotify: "poco",
+    usoGym: "poco",
+    auth: "entrar",
+    authError: "",
+    showPass: false,
+    draft: {},
+    cookies: false,
+    cookieNote: ""
+  };
+  try { state.cookies = sessionStorage.getItem("fbs-cookies") === "1"; } catch (err) { state.cookies = false; }
 
   function mxn(n) {
     return "$" + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
@@ -78,11 +89,177 @@
       }).join("") + "</nav></div>";
   }
 
+  function field(name, label, type, opts) {
+    opts = opts || {};
+    var extra = opts.reveal
+      ? '<button type="button" data-reveal="1">' + (state.showPass ? "Ocultar" : "Mostrar") + "</button>"
+      : "";
+    var autocomplete = opts.auto ? ' autocomplete="' + opts.auto + '"' : "";
+    var value = state.draft[name] ? ' value="' + esc(state.draft[name]) + '"' : "";
+    return '<label class="field"><span>' + esc(label) + '</span>' +
+      (opts.reveal ? '<div class="pass">' : "") +
+      '<input name="' + name + '" type="' + type + '"' + autocomplete + value + (opts.required ? " required" : "") + ">" +
+      extra + (opts.reveal ? "</div>" : "") + "</label>";
+  }
+
+  function loginForm() {
+    var error = state.authError ? '<p class="login-error" role="alert">' + esc(state.authError) + "</p>" : "";
+    var passType = state.showPass ? "text" : "password";
+    if (state.auth === "recuperar") {
+      return '<h2>Recuperar contraseña</h2><p class="login-help">Escribe el correo de tu cuenta y te dejamos un enlace para elegir una nueva contraseña.</p>' +
+        '<form data-auth-form="recuperar">' + error +
+        field("email", "Correo", "email", { auto: "email", required: true }) +
+        '<button type="submit" class="btn">Enviar enlace</button></form>' +
+        '<button type="button" class="btn-ghost" data-auth="entrar">Volver a iniciar sesión</button>';
+    }
+    if (state.auth === "aviso") {
+      return '<h2>Revisa tu correo</h2><p class="login-help">Si ese correo está registrado, enviamos un enlace para restablecer la contraseña. En este prototipo el enlace no sale de la página.</p>' +
+        '<button type="button" class="btn" data-auth="entrar">Volver a iniciar sesión</button>';
+    }
+    if (state.auth === "cuenta") {
+      return '<h2>Crear cuenta</h2><p class="login-help">Registra tu correo para entrar al recorrido. En esta primera versión no se guarda nada.</p>' +
+        '<form data-auth-form="cuenta">' + error +
+        field("nombre", "Nombre", "text", { auto: "name", required: true }) +
+        field("email", "Correo", "email", { auto: "email", required: true }) +
+        field("password", "Contraseña", passType, { auto: "new-password", required: true, reveal: true }) +
+        field("password2", "Confirmar contraseña", passType, { auto: "new-password", required: true }) +
+        '<button type="submit" class="btn">Crear cuenta</button></form>';
+    }
+    return '<h2>Iniciar sesión</h2><p class="login-help">Entra con tu correo o usuario para ver tus puntos ciegos.</p>' +
+      '<form data-auth-form="entrar">' + error +
+      field("email", "Correo o usuario", "text", { auto: "username", required: true }) +
+      field("password", "Contraseña", passType, { auto: "current-password", required: true, reveal: true }) +
+      '<div class="login-row"><label class="check"><input type="checkbox" name="recordar"> Recordarme</label>' +
+      '<button type="button" class="text-link" data-auth="recuperar">Olvidé mi contraseña</button></div>' +
+      '<button type="submit" class="btn">Entrar</button></form>';
+  }
+
+  function dossier() {
+    return       '<section class="chapter chapter-idea" id="idea">' +
+      '<p class="chapter-index">01 — La idea</p>' +
+      '<div class="idea-grid"><div><h2>Organizarse con más claridad.</h2>' +
+      '<img class="plate" src="assets/mesa-claridad.jpg" alt="Cuaderno charcoal, clip dorado y un listón naranja sobre papel pastel"></div><div class="measure">' +
+      "<p>Financial Blind Spots es un proyecto para ayudar a las personas a organizarse mejor de forma financiera.</p>" +
+      "<p>No es otra herramienta para anotar ingresos y gastos. Busca patrones de consumo, fugas de dinero y hábitos que suelen pasar desapercibidos.</p>" +
+      "</div></div></section>" +
+      '<section class="chapter chapter-promise" id="promesa">' +
+      '<p class="chapter-index">02 — La promesa</p>' +
+      '<ol class="pillars">' +
+      "<li><span>01</span><h3>Detecta fugas de dinero</h3><p>Lo que parece poco, compra por compra, se vuelve visible cuando se junta.</p></li>" +
+      "<li><span>02</span><h3>Entiende tus hábitos</h3><p>Muestra cómo se mueve tu forma de gastar, no solo el saldo de hoy.</p></li>" +
+      "<li><span>03</span><h3>Planifica tu futuro</h3><p>Anticipa lo que ya viene, para decidir antes de que el dinero se acabe.</p></li>" +
+      "</ol></section>" +
+      '<section class="chapter chapter-method" id="metodo">' +
+      '<p class="chapter-index">03 — Cómo funciona</p>' +
+      '<ol class="method">' +
+      "<li><span>I</span><p>Registras ingresos, gastos, suscripciones y compromisos.</p></li>" +
+      "<li><span>II</span><p>El análisis encuentra repeticiones e impacto acumulado que al ver cada compra por separado casi no se nota.</p></li>" +
+      "<li><span>III</span><p>Tú recibes información para decidir con más claridad, no solo un reporte de saldos.</p></li>" +
+      "</ol></section>" +
+      '<section class="chapter chapter-limit">' +
+      '<p class="chapter-index">04 — Esta versión</p>' +
+      '<div class="limit-grid"><div><h2>Tú registras. Nadie entra a tu banco.</h2><div class="measure">' +
+      "<p>En esta primera versión tú registras la información de forma voluntaria. No pedimos contraseñas ni acceso a tu banco.</p>" +
+      '<p class="motto">PIENSA MEJOR. GASTA INTELIGENTE.</p></div></div>' +
+      '<img class="plate plate-side" src="assets/pausa-cafe.jpg" alt="Taza charcoal y una hoja en blanco, con una línea de luz dorada"></div></section>';
+  }
+
+  function footLink(label, go) {
+    return '<li><button type="button" data-go="' + go + '">' + esc(label) + "</button></li>";
+  }
+  function footCol(title, links) {
+    return '<div class="foot-col"><p>' + esc(title) + "</p><ul>" + links + "</ul></div>";
+  }
+
+  function footer() {
+    return '<section class="faq" id="faq"><p class="chapter-index">Preguntas frecuentes</p>' +
+      "<h2>Antes de seguir.</h2>" +
+      '<dl><dt>¿Esto guarda lo que escribo?</dt><dd>No. El correo y la contraseña no se conservan.</dd>' +
+      "<dt>¿Hay que conectar el banco?</dt><dd>No. Tú registras la información, si quieres.</dd>" +
+      "<dt>¿Quién hizo la página?</dt><dd>Julian Emmanuel Bustos Solis, A00840442. Es un prototipo, no la aplicación terminada.</dd></dl></section>" +
+      '<footer class="site-footer"><div class="footer-brand"><img src="img/logo-fbs.jpg" alt="Logotipo de Financial Blind Spots"><div><strong>Financial Blind Spots</strong><p>Organizarse mejor, con menos ruido.</p></div></div>' +
+      '<div class="footer-cols">' +
+      footCol("Productos", footLink("Puntos ciegos", "gastos") + footLink("Hábitos", "habitos") + footLink("Futuro", "futuro")) +
+      footCol("Enterprise", footLink("La idea", "como") + footLink("El ejemplo", "registro")) +
+      footCol("Developers", footLink("Cómo funciona", "como") + footLink("Registro", "registro")) +
+      footCol("Company", footLink("Bienvenida", "guia") + footLink("Inicio", "inicio")) +
+      footCol("Extensions", footLink("Suscripciones", "suscripciones") + footLink("Compras", "impulsivas")) +
+      footCol("Programs", footLink("Ahorro", "oportunidad") + footLink("Hábitos", "habitos")) +
+      footCol("Help", footLink("Guía", "guia") + footLink("Entrar", "login")) +
+      footCol("Security", footLink("Cómo funciona", "como") + footLink("Registro", "registro")) +
+      footCol("Models", footLink("Puntos ciegos", "gastos") + footLink("Futuro", "futuro")) +
+      footCol("Preguntas frecuentes", '<li><a href="#faq">Qué se guarda</a></li><li><a href="#faq">El banco</a></li><li><a href="#faq">El autor</a></li>') +
+      '</div><p class="footer-end">Financial Blind Spots · Julian Emmanuel Bustos Solis · A00840442 · Prototipo · 2026</p></footer>';
+  }
+
+  function loginShell() {
+    var entrarOn = state.auth === "entrar" || state.auth === "recuperar" || state.auth === "aviso" ? " on" : "";
+    var cuentaOn = state.auth === "cuenta" ? " on" : "";
+    return '<div class="entry"><section class="login"><div class="login-hero">' +
+      '<img class="login-mark" src="img/logo-fbs.jpg" alt="Logotipo de Financial Blind Spots, una alcancía en naranja">' +
+      "<h1>Financial Blind Spots</h1>" +
+      '<p class="motto">PIENSA MEJOR. GASTA INTELIGENTE.</p></div>' +
+      '<div class="login-panel"><div class="login-card">' +
+      '<div class="login-switch" role="tablist">' +
+      '<button type="button" data-auth="entrar" class="' + entrarOn + '">Iniciar sesión</button>' +
+      '<button type="button" data-auth="cuenta" class="' + cuentaOn + '">Crear cuenta</button></div>' +
+      loginForm() +
+      '<p class="login-note">Esto es un prototipo, no una app terminada. Cualquier correo y contraseña de ejemplo te dejan entrar. Nada de lo que escribas se guarda.</p>' +
+      '</div></div><p class="login-cue">Desliza</p></section>' + dossier() + footer() + "</div>";
+  }
+
+  function cookieWall() {
+    var note = state.cookieNote ? '<p class="login-error" role="alert">' + esc(state.cookieNote) + "</p>" : "";
+    return '<section class="cookie-wall"><img class="login-mark" src="img/logo-fbs.jpg" alt="Logotipo de Financial Blind Spots">' +
+      '<p class="chapter-index">Antes de entrar</p><h1>Cookies de esta sesión</h1>' +
+      "<p>Esta página guarda solo que aceptaste seguir. Sirve para no volver a preguntarte mientras la tengas abierta. No guarda tu correo, tu contraseña ni los números del ejemplo.</p>" +
+      note +
+      '<div class="cookie-actions"><button type="button" class="btn" data-cookie="aceptar">Aceptar</button>' +
+      '<button type="button" class="btn-ghost" data-cookie="rechazar">Rechazar</button></div></section>';
+  }
+
+  function guideShell() {
+    return '<div class="gate"><header class="top"><button type="button" class="brand" data-go="guia"><img src="img/logo-fbs.jpg" alt="Logotipo de Financial Blind Spots"><span><strong>Financial Blind Spots</strong><em>Bienvenida</em></span></button></header>' +
+      '<main class="page guide"><p class="chapter-index">Para empezar</p><h1>Así se recorre esta página.</h1>' +
+      "<p class=\"lede\">Es un ejemplo ya armado. No tienes que capturar tus propios datos.</p>" +
+      '<ol class="guide-steps"><li><span>01</span><p>Primero ves la idea: qué busca Financial Blind Spots y cómo funciona.</p></li>' +
+      "<li><span>02</span><p>Después, el mes de Valeria: sus números, sus puntos ciegos y lo que podría ahorrar.</p></li>" +
+      "<li><span>03</span><p>Cuando entres a los números, el menú de la izquierda te lleva a cada parte.</p></li></ol>" +
+      '<button type="button" class="btn" data-go="bienvenida">Ver el prototipo</button></main></div>';
+  }
+
   function gateShell(body) {
     return '<div class="gate"><header class="top"><button type="button" class="brand" data-go="bienvenida"><img src="img/logo-fbs.jpg" alt="Logotipo de Financial Blind Spots, una alcancía en naranja"><span><strong>Financial Blind Spots</strong><em>Prototipo web</em></span></button></header><main class="page">' + body + "</main></div>";
   }
 
   function render(scroll) {
+    var kept = window.scrollY;
+    if (!state.cookies) {
+      document.documentElement.className = "";
+      document.body.className = "is-cookies";
+      document.title = "Cookies — Financial Blind Spots";
+      document.getElementById("app").innerHTML = cookieWall();
+      window.scrollTo(0, 0);
+      return;
+    }
+    if (state.screen === "guia") {
+      document.documentElement.className = "";
+      document.body.className = "is-gate";
+      document.title = "Bienvenida — Financial Blind Spots";
+      document.getElementById("app").innerHTML = guideShell();
+      window.scrollTo(0, 0);
+      return;
+    }
+    if (state.screen === "login") {
+      document.documentElement.className = "is-entry";
+      document.body.className = "is-login";
+      document.title = "Iniciar sesión — Financial Blind Spots";
+      document.getElementById("app").innerHTML = loginShell();
+      window.scrollTo(0, scroll === false ? kept : 0);
+      return;
+    }
+    document.documentElement.className = "";
+    document.title = "Financial Blind Spots";
     var body = window.FBSPages(state, { mxn: mxn, esc: esc, row: row, note: note, bar: bar, chip: chip, goBtn: goBtn, fugaSubs: fugaSubs, ahorroMes: ahorroMes })[state.screen];
     var app = !!APP[state.screen];
     document.body.className = app ? "is-app" : "is-gate";
@@ -100,14 +277,103 @@
     render();
   }
 
+  function authValue(form, name) {
+    var input = form.querySelector('[name="' + name + '"]');
+    return input ? String(input.value || "").trim() : "";
+  }
+
+  function submitAuth(form) {
+    var mode = form.getAttribute("data-auth-form");
+    var email = authValue(form, "email");
+    var password = authValue(form, "password");
+    state.authError = "";
+    state.draft = {
+      email: email,
+      password: password,
+      nombre: authValue(form, "nombre"),
+      password2: authValue(form, "password2")
+    };
+    if (mode === "recuperar") {
+      if (email.indexOf("@") === -1 || email.length < 5) {
+        state.authError = "Escribe un correo válido para enviarte el enlace.";
+        state.auth = "recuperar";
+        render(false);
+        return;
+      }
+      state.auth = "aviso";
+      render(false);
+      return;
+    }
+    if (email.length < 3) {
+      state.authError = mode === "cuenta" ? "Escribe un correo para crear la cuenta." : "Escribe tu correo o usuario.";
+      render(false);
+      return;
+    }
+    if (password.length < 4) {
+      state.authError = "La contraseña necesita al menos 4 caracteres.";
+      render(false);
+      return;
+    }
+    if (mode === "cuenta") {
+      if (authValue(form, "nombre").length < 2) {
+        state.authError = "Escribe tu nombre.";
+        render(false);
+        return;
+      }
+      if (password !== authValue(form, "password2")) {
+        state.authError = "Las contraseñas no coinciden.";
+        render(false);
+        return;
+      }
+    }
+    go("guia");
+  }
+
   window.addEventListener("hashchange", function () {
-    var id = (location.hash || "#bienvenida").slice(1);
-    if (ORDER.indexOf(id) === -1) id = "bienvenida";
+    var id = (location.hash || "#login").slice(1);
+    if (ORDER.indexOf(id) === -1) id = "login";
     state.screen = id;
     render();
   });
 
+  document.getElementById("app").addEventListener("submit", function (e) {
+    var form = e.target.closest("form");
+    if (!form || !form.getAttribute("data-auth-form")) return;
+    e.preventDefault();
+    submitAuth(form);
+  });
+
   document.getElementById("app").addEventListener("click", function (e) {
+    var cookie = e.target.closest("[data-cookie]");
+    if (cookie) {
+      if (cookie.getAttribute("data-cookie") === "aceptar") {
+        state.cookies = true;
+        state.cookieNote = "";
+        try { sessionStorage.setItem("fbs-cookies", "1"); } catch (err) {}
+        if (state.screen !== "login" && state.screen !== "guia") state.screen = state.screen;
+        else state.screen = "login";
+        render();
+      } else {
+        state.cookieNote = "Para ver el inicio de sesión hay que aceptar las cookies de esta sesión.";
+        render(false);
+      }
+      return;
+    }
+    var reveal = e.target.closest("[data-reveal]");
+    if (reveal) {
+      state.showPass = !state.showPass;
+      render(false);
+      return;
+    }
+    var auth = e.target.closest("[data-auth]");
+    if (auth) {
+      state.auth = auth.getAttribute("data-auth");
+      state.authError = "";
+      state.showPass = false;
+      state.draft = {};
+      render(false);
+      return;
+    }
     var target = e.target.closest("[data-go], [data-uso]");
     if (!target) return;
     if (target.getAttribute("data-uso")) {
@@ -121,8 +387,8 @@
     go(target.getAttribute("data-go"));
   });
 
-  var start = (location.hash || "#bienvenida").slice(1);
-  state.screen = ORDER.indexOf(start) === -1 ? "bienvenida" : start;
+  var start = (location.hash || "#login").slice(1);
+  state.screen = ORDER.indexOf(start) === -1 ? "login" : start;
   if (location.hash !== "#" + state.screen) location.hash = state.screen;
   else render();
 })();
