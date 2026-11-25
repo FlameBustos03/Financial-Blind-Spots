@@ -167,29 +167,33 @@
   function footLink(label, go) {
     return '<li><button type="button" data-go="' + go + '">' + esc(label) + "</button></li>";
   }
-  function footCol(title, links) {
-    return '<div class="foot-col"><p>' + esc(title) + "</p><ul>" + links + "</ul></div>";
+  function footGroup(title, links) {
+    return '<div class="foot-group"><p>' + esc(title) + "</p><ul>" + links + "</ul></div>";
   }
 
   function footer() {
-    return '<section class="faq" id="faq"><p class="chapter-index">Preguntas frecuentes</p>' +
-      "<h2>Antes de seguir.</h2>" +
-      '<dl><dt>¿Esto guarda lo que escribo?</dt><dd>No. El correo y la contraseña no se conservan.</dd>' +
-      "<dt>¿Hay que conectar el banco?</dt><dd>No. Tú registras la información, si quieres.</dd>" +
-      "<dt>¿Quién hizo la página?</dt><dd>Julian Emmanuel Bustos Solis, A00840442. Es un prototipo, no la aplicación terminada.</dd></dl></section>" +
-      '<footer class="site-footer"><div class="footer-brand"><img src="img/logo-fbs.jpg" alt="Logotipo de Financial Blind Spots"><div><strong>Financial Blind Spots</strong><p>Organizarse mejor, con menos ruido.</p></div></div>' +
+    return '<footer class="site-footer" id="faq"><div class="footer-top"><div class="footer-brand">' +
+      '<img src="img/logo-fbs.jpg" alt="Logotipo de Financial Blind Spots">' +
+      "<strong>Financial Blind Spots</strong>" +
+      "<p>© 2026 Julian Emmanuel Bustos Solis</p></div>" +
       '<div class="footer-cols">' +
-      footCol("Productos", footLink("Puntos ciegos", "gastos") + footLink("Hábitos", "habitos") + footLink("Futuro", "futuro")) +
-      footCol("Enterprise", footLink("La idea", "como") + footLink("El ejemplo", "registro")) +
-      footCol("Developers", footLink("Cómo funciona", "como") + footLink("Registro", "registro")) +
-      footCol("Company", footLink("Bienvenida", "guia") + footLink("Inicio", "inicio")) +
-      footCol("Extensions", footLink("Suscripciones", "suscripciones") + footLink("Compras", "impulsivas")) +
-      footCol("Programs", footLink("Ahorro", "oportunidad") + footLink("Hábitos", "habitos")) +
-      footCol("Help", footLink("Guía", "guia") + footLink("Entrar", "login")) +
-      footCol("Security", footLink("Cómo funciona", "como") + footLink("Registro", "registro")) +
-      footCol("Models", footLink("Puntos ciegos", "gastos") + footLink("Futuro", "futuro")) +
-      footCol("Preguntas frecuentes", '<li><a href="#faq">Qué se guarda</a></li><li><a href="#faq">El banco</a></li><li><a href="#faq">El autor</a></li>') +
-      '</div><p class="footer-end">Financial Blind Spots · Julian Emmanuel Bustos Solis · A00840442 · Prototipo · 2026</p></footer>';
+      '<div class="foot-stack">' +
+      footGroup("Productos", footLink("Puntos ciegos", "gastos") + footLink("Hábitos", "habitos") + footLink("Futuro", "futuro") + footLink("Ahorro", "oportunidad")) +
+      footGroup("Extensions", footLink("Suscripciones", "suscripciones") + footLink("Compras", "impulsivas")) +
+      footGroup("Models", footLink("Detección", "gastos") + footLink("Predicción", "futuro")) +
+      "</div><div class=\"foot-stack\">" +
+      footGroup("Enterprise", footLink("La idea", "como") + footLink("El ejemplo", "registro")) +
+      footGroup("Programs", footLink("Guía", "guia") + footLink("Ejemplo", "registro")) +
+      footGroup("Preguntas frecuentes", '<li><a href="#faq">Qué se guarda</a></li><li><a href="#faq">El banco</a></li><li><a href="#faq">El autor</a></li>') +
+      "</div><div class=\"foot-stack\">" +
+      footGroup("Developers", footLink("Cómo funciona", "como") + footLink("Registro", "registro")) +
+      footGroup("Help", footLink("Guía de inicio", "guia") + footLink("Entrar", "login")) +
+      "</div><div class=\"foot-stack\">" +
+      footGroup("Company", footLink("Bienvenida", "guia") + footLink("Inicio", "inicio")) +
+      footGroup("Security", footLink("Sin el banco", "como") + footLink("Esta versión", "como")) +
+      "</div></div></div>" +
+      '<div class="faq-inline"><p>¿Esto guarda lo que escribo? No. ¿Hay que conectar el banco? No. ¿Quién la hizo? Julian Emmanuel Bustos Solis, A00840442. Es un prototipo, no la aplicación terminada.</p></div>' +
+      '<p class="footer-end"><span>A00840442 · Prototipo</span><span>Español</span></p></footer>';
   }
 
   function loginShell() {
