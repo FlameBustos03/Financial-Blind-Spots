@@ -200,7 +200,7 @@
 
   function footer() {
     return '<footer class="site-footer" id="faq"><div class="footer-top"><div class="footer-brand">' +
-      '<img src="img/logo-fbs.jpg" alt="Logotipo de Financial Blind Spots">' +
+      '<span class="pig-live pig-live-sm"><img src="img/logo-fbs.jpg" alt="Logotipo de Financial Blind Spots"><i class="pig-coin" aria-hidden="true"></i></span>' +
       "<strong>Financial Blind Spots</strong>" +
       "<p>Hecho por Julian Bustos</p></div>" +
       '<div class="footer-cols">' +
@@ -234,7 +234,7 @@
     var entrarOn = state.auth === "entrar" || state.auth === "recuperar" || state.auth === "aviso" ? " on" : "";
     var cuentaOn = state.auth === "cuenta" ? " on" : "";
     return '<div class="entry"><section class="login"><div class="login-hero">' +
-      '<img class="login-mark" src="img/logo-fbs.jpg" alt="Logotipo de Financial Blind Spots, una alcancía en naranja">' +
+      '<span class="pig-live"><img class="login-mark" src="img/logo-fbs.jpg" alt="Logotipo de Financial Blind Spots, una alcancía en naranja"><i class="pig-coin" aria-hidden="true"></i></span>' +
       "<h1>Financial Blind Spots</h1>" +
       '<p class="motto">PIENSA MEJOR. GASTA INTELIGENTE.</p></div>' +
       '<div class="login-panel"><div class="login-card">' +
