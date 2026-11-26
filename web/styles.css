@@ -762,4 +762,30 @@ button, a, .spot, .chip, .side button, .login-mark, .figure-panel, .login-card, 
   .login-card, .figure-panel, .panel, .sub-card, .metric, .plate, .spot, .hero-traits, .side {
     border-color: var(--line);
   }
+  .login {
+    grid-template-columns: 1.05fr 0.95fr;
+    grid-template-rows: auto;
+    align-items: center;
+    padding: 48px 64px;
+  }
+  .login-hero { text-align: center; padding: 24px; }
+  .login-mark { display: block; width: 220px; height: 220px; margin: 0 auto 18px; }
+  .login h1 { font-size: 3.2rem; line-height: 1.05; max-width: 12ch; text-align: center; margin: 0 auto; }
+  .login-panel { justify-content: center; }
+  .login-card { box-shadow: 10px 10px 0 var(--line); }
 }
+.float-note {
+  position: fixed;
+  z-index: 40;
+  right: 20px;
+  bottom: 20px;
+  width: min(340px, calc(100vw - 32px));
+  background: var(--bg);
+  color: var(--charcoal);
+  border: 1px solid var(--line);
+  box-shadow: 8px 8px 0 var(--line);
+  padding: 16px;
+}
+.float-note p { margin: 0 0 12px; text-align: left; }
+.float-note .btn, .float-note .btn-ghost { width: auto; min-height: 44px; margin: 0; }
+.float-note .cookie-actions { display: flex; gap: 8px; flex-wrap: wrap; }
