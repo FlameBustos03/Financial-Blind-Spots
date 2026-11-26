@@ -200,9 +200,12 @@
   function loginShell() {
     var entrarOn = state.auth === "entrar" || state.auth === "recuperar" || state.auth === "aviso" ? " on" : "";
     var cuentaOn = state.auth === "cuenta" ? " on" : "";
-    return '<div class="entry"><section class="login"><div class="login-hero">' +
-      '<img class="login-mark" src="img/logo-fbs.jpg" alt="Logotipo de Financial Blind Spots, una alcancía en naranja">' +
-      "<h1>Financial Blind Spots</h1>" +
+    return '<div class="entry"><section class="login"><header class="hero-nav">' +
+      '<a class="hero-brand" href="#login"><img src="img/logo-fbs.jpg" alt="Logotipo de Financial Blind Spots"><strong>Financial Blind Spots</strong></a>' +
+      '<nav class="hero-links" aria-label="Secciones"><a href="#idea">La idea</a><a href="#metodo">Cómo funciona</a><a href="#faq">Preguntas</a></nav></header>' +
+      '<div class="hero-stage"><div class="login-hero">' +
+      "<h1>Descubre lo que podrías estar pasando por alto.</h1>" +
+      '<p class="hero-lead">Una inteligencia financiera que ve más allá de tus números.</p>' +
       '<p class="motto">PIENSA MEJOR. GASTA INTELIGENTE.</p></div>' +
       '<div class="login-panel"><div class="login-card">' +
       '<div class="login-switch" role="tablist">' +
@@ -210,7 +213,7 @@
       '<button type="button" data-auth="cuenta" class="' + cuentaOn + '">Crear cuenta</button></div>' +
       loginForm() +
       '<p class="login-note">Esto es un prototipo, no una app terminada. Cualquier correo y contraseña de ejemplo te dejan entrar. Nada de lo que escribas se guarda.</p>' +
-      '</div></div><p class="login-cue">Desliza</p></section>' + dossier() + footer() + "</div>";
+      '</div></div></div><ul class="hero-traits"><li>Detecta fugas de dinero</li><li>Entiende tus hábitos</li><li>Planifica tu futuro</li><li>Sin conectar el banco</li></ul></section>' + dossier() + footer() + "</div>";
   }
 
   function cookieWall() {

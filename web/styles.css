@@ -5,6 +5,7 @@
   --peach: #f8e2d0;
   --copper: #e36a1f;
   --charcoal: #1c1917;
+  --line: #111111;
   --gold: #c6b07a;
   --ink: var(--charcoal);
   --muted: #3c3936;
@@ -666,4 +667,72 @@ button, a, .spot, .chip, .side button, .login-mark, .figure-panel, .login-card, 
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+.hero-nav, .hero-traits { display: none; }
+.hero-lead { margin: 14px 0 0; font-size: 1.15rem; text-align: left; }
+@media (min-width: 960px) {
+  .login {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    grid-template-columns: 1fr;
+    min-height: 100dvh;
+    padding: 22px 40px 0;
+    align-items: stretch;
+    background: var(--bg);
+  }
+  .hero-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .hero-brand { display: flex; align-items: center; gap: 10px; color: var(--charcoal); text-decoration: none; }
+  .hero-brand img { width: 36px; height: 36px; object-fit: cover; border: 1px solid var(--line); }
+  .hero-brand strong { font-size: 1.05rem; font-weight: 500; }
+  .hero-links { display: flex; gap: 22px; }
+  .hero-links a { color: var(--charcoal); text-decoration: none; font-size: 0.98rem; }
+  .hero-links a:hover { color: var(--copper); }
+  .hero-stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.78fr);
+    align-items: end;
+    gap: 48px;
+    padding: 24px 0 36px;
+  }
+  .login-hero { text-align: left; padding: 0 0 12px; }
+  .login h1 {
+    font-size: 5.4rem;
+    line-height: 0.9;
+    max-width: 11ch;
+    text-align: left;
+    font-weight: 500;
+    letter-spacing: -0.03em;
+  }
+  .login-panel { padding: 0; display: flex; justify-content: flex-end; }
+  .login-card {
+    width: min(420px, 100%);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    box-shadow: 12px 12px 0 var(--line);
+    padding: 18px 22px 20px;
+  }
+  .hero-traits {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    list-style: none;
+    margin: 0 -40px;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+  .hero-traits li {
+    border-left: 1px solid var(--line);
+    padding: 16px 22px 20px;
+    font-size: 1rem;
+  }
+  .hero-traits li:first-child { border-left: 0; }
+  .login-cue { display: none; }
+  .login-card, .figure-panel, .panel, .sub-card, .metric, .plate, .spot, .hero-traits, .side {
+    border-color: var(--line);
+  }
 }
