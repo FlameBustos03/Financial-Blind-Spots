@@ -527,8 +527,9 @@ html.is-entry { scroll-snap-type: y mandatory; }
 .faq dt { margin-top: 18px; letter-spacing: 0.08em; text-transform: uppercase; font-size: 0.78rem; color: var(--gold); }
 .faq dd { margin: 6px 0 0; text-align: justify; }
 .site-footer {
-  scroll-snap-align: none;
-  min-height: 0;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  min-height: 100dvh;
   display: block;
   padding: 56px 22px 22px;
   background: var(--bg);

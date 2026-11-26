@@ -183,7 +183,7 @@
     return '<footer class="site-footer" id="faq"><div class="footer-top"><div class="footer-brand">' +
       '<img src="img/logo-fbs.jpg" alt="Logotipo de Financial Blind Spots">' +
       "<strong>Financial Blind Spots</strong>" +
-      "<p>© 2026 Julian Emmanuel Bustos Solis</p></div>" +
+      "<p>Hecho por Julian Bustos</p></div>" +
       '<div class="footer-cols">' +
       '<div class="foot-stack">' +
       footGroup("Productos", footLink("Puntos ciegos", "gastos") + footLink("Hábitos", "habitos") + footLink("Futuro", "futuro") + footLink("Ahorro", "oportunidad")) +
@@ -200,8 +200,8 @@
       footGroup("Company", footLink("Bienvenida", "guia") + footLink("Inicio", "inicio")) +
       footGroup("Security", footLink("Sin el banco", "como") + footLink("Esta versión", "como")) +
       "</div></div></div>" +
-      '<div class="faq-inline"><p>¿Esto guarda lo que escribo? No. ¿Hay que conectar el banco? No. ¿Quién la hizo? Julian Emmanuel Bustos Solis, A00840442. Es un prototipo, no la aplicación terminada.</p></div>' +
-      '<p class="footer-end"><span>A00840442 · Prototipo</span><span>Español</span></p></footer>';
+      '<div class="faq-inline"><p>¿Esto guarda lo que escribo? No. ¿Hay que conectar el banco? No. Es un prototipo, no la aplicación terminada.</p></div>' +
+      '<p class="footer-end"><span>Hecho por Julian Bustos</span><span>Español</span></p></footer>';
   }
 
   function loginShell() {
