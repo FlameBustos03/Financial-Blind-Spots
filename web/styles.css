@@ -732,6 +732,32 @@ button, a, .spot, .chip, .side button, .login-mark, .figure-panel, .login-card, 
   }
   .hero-traits li:first-child { border-left: 0; }
   .login-cue { display: none; }
+  .chapter {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    align-content: stretch;
+    justify-content: stretch;
+    padding: 28px 40px 0;
+  }
+  .chapter .hero-stage { align-items: end; min-height: 0; padding-bottom: 28px; }
+  .chapter h2 {
+    font-size: 4.8rem;
+    line-height: 0.92;
+    max-width: 12ch;
+    margin: 0;
+    font-weight: 500;
+    letter-spacing: -0.03em;
+  }
+  .info-card {
+    width: min(440px, 100%);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    box-shadow: 12px 12px 0 var(--line);
+    padding: 18px 20px 20px;
+  }
+  .info-card p { text-align: justify; margin: 0 0 12px; }
+  .info-card .plate { width: 100%; margin: 0 0 16px; }
+  .chapter .hero-traits { grid-template-columns: repeat(3, 1fr); }
   .login-card, .figure-panel, .panel, .sub-card, .metric, .plate, .spot, .hero-traits, .side {
     border-color: var(--line);
   }
