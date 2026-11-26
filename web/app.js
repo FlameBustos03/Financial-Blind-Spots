@@ -221,7 +221,7 @@
       "</div></div></div>" +
       seguimiento() +
       '<div class="faq-inline"><p>¿Esto guarda lo que escribo? No. ¿Hay que conectar el banco? No. Es un prototipo, no la aplicación terminada.</p></div>' +
-      '<p class="footer-end"><span>Hecho por Julian Bustos</span><span>Español</span></p></footer>';
+      '<p class="footer-end"><span>Español</span></p></footer>';
   }
 
   function seguimiento() {
