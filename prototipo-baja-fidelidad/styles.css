@@ -377,6 +377,87 @@ select {
   margin: 0 0 6px;
 }
 .screen p { margin: 0 0 12px; font-size: 1rem; color: var(--ink); max-width: none; text-align: justify; hyphens: auto; }
+.home p { text-align: left; hyphens: manual; }
+.home { display: flex; flex-direction: column; gap: 14px; padding-bottom: 64px; }
+.home-hi { margin: 0; font-size: 0.95rem; }
+.home-kicker { margin: 0 0 6px; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--copper-deep); }
+.home-hero, .home-next, .home section, .home-detail {
+  border: 1px solid #111;
+  background: var(--bg);
+  padding: 12px;
+}
+.home-big { margin: 0 0 8px; font-size: 2.7rem; line-height: 0.95; font-weight: 500; }
+.home-light { margin: 8px 0 0; }
+.home-next { box-shadow: 5px 5px 0 #111; }
+.home-next h3 { font-size: 1.15rem; }
+.home-check { margin: 0; font-size: 0.92rem; }
+.home-plain { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 0.92rem; }
+.home-q {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid #111;
+  background: var(--paper);
+  font: inherit;
+  cursor: pointer;
+}
+.home-tip { flex-basis: 100%; margin: 0; font-size: 0.9rem; }
+.home-text, .home-link {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 8px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  color: var(--copper-deep);
+  cursor: pointer;
+  text-decoration: underline;
+}
+.home-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+.home-strip span {
+  flex: none;
+  border: 1px solid #111;
+  padding: 10px 12px;
+  min-height: 44px;
+}
+.home-track { height: 10px; background: var(--peach); border: 1px solid #111; }
+.home-fill { height: 100%; background: var(--copper); }
+.home input[type="range"] { width: 100%; min-height: 44px; }
+.home-detail summary { min-height: 44px; cursor: pointer; }
+.home-form p { margin-bottom: 8px; }
+.home-form input {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid #111;
+  background: var(--paper);
+  font: inherit;
+  padding: 8px 10px;
+}
+.home-cats { display: flex; flex-wrap: wrap; gap: 8px; }
+.home-cat {
+  min-height: 44px;
+  border: 1px solid #111;
+  background: var(--paper);
+  font: inherit;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+.home-ok { margin: 0; }
+.home-fab {
+  position: absolute;
+  right: 16px;
+  top: 52px;
+  z-index: 4;
+  min-height: 48px;
+  border: 1px solid #111;
+  background: var(--copper);
+  color: var(--on-fill);
+  font: inherit;
+  padding: 10px 14px;
+  cursor: pointer;
+  box-shadow: 4px 4px 0 #111;
+}
 .center { text-align: center; padding: 18px 4px 8px; }
 .brand {
   font-size: 0.68rem;
