@@ -31,6 +31,14 @@
     screen: "bienvenida",
     usoSpotify: "poco",
     usoGym: "poco",
+    homeMore: false,
+    help: "",
+    cafeCut: 50,
+    gastoOpen: false,
+    gastoStep: 1,
+    gastoCat: "",
+    gastoOk: "",
+    ejemploMsg: "",
   };
 
   function mxn(n) {
@@ -168,23 +176,7 @@
       );
     }
 
-    s.inicio =
-      '<div class="kicker">Noviembre 2026</div>' +
-      "<h3>Hola, Valeria</h3>" +
-      '<div class="metrics">' +
-      '<div class="metric"><div class="lbl">Ingresos</div><div class="val">' +
-      mxn(9800) +
-      '</div></div><div class="metric"><div class="lbl">Gastos</div><div class="val">' +
-      mxn(8597) +
-      '</div></div><div class="metric"><div class="lbl">Disponible</div><div class="val">' +
-      mxn(1203) +
-      "</div></div></div>" +
-      note("Encontramos 5 puntos ciegos en tu mes. No es que no registres tu dinero: es que algunos comportamientos se ven claros solo cuando se juntan.") +
-      spot("gastos", "Detección", "Gastos pequeños que no ves", "Cafés y Oxxo suman " + mxn(1530) + " este mes.") +
-      spot("suscripciones", "Detección", "Suscripciones poco usadas", mxn(fugaSubs()) + " en servicios que casi no usas.") +
-      spot("impulsivas", "Comportamiento", "Compras impulsivas", "+42% frente a octubre. Hay detonantes que se repiten.") +
-      spot("habitos", "Comportamiento", "Tu capacidad de ahorro se está reduciendo", "Subieron tus ingresos, pero también el estilo de vida.") +
-      spot("futuro", "Predicción", "En dos semanas podrías ir justa de dinero", "El disponible de hoy no cuenta lo que ya viene.");
+    s.inicio = homeInicio();
 
     s.gastos =
       scene("img/paso-02.jpg", "Café, snack y recibos de gastos pequeños") +
@@ -334,7 +326,7 @@
     bar.hidden = false;
     var items = [
       { id: "inicio", label: "Inicio" },
-      { id: "gastos", label: "Puntos ciegos" },
+      { id: "gastos", label: "Fugas" },
       { id: "habitos", label: "Hábitos" },
       { id: "futuro", label: "Futuro" },
     ];
@@ -401,7 +393,167 @@
     if (idx < ORDER.length - 1) go(ORDER[idx + 1]);
   });
 
+  function tip(id, text) {
+    var open = state.help === id;
+    return (
+      '<button type="button" class="home-q" data-help="' +
+      id +
+      '" aria-label="Qué significa">?</button>' +
+      (open ? '<p class="home-tip">' + escapeHtml(text) + "</p>" : "")
+    );
+  }
+
+  function cafeFrase(pct) {
+    var mes = Math.round((1530 * pct) / 100);
+    var como = pct === 50 ? "Si bajas cafés a la mitad" : "Si bajas los cafés un " + pct + "%";
+    return como + ": +" + mxn(mes) + "/mes, " + mxn(mes * 6) + " en 6 meses";
+  }
+
+  function homeInicio() {
+    var mas = state.homeMore
+      ? '<div class="home-extra">' +
+        '<button type="button" class="home-link" data-go="gastos">Cafés y Oxxo: ' + mxn(1530) + " este mes</button>" +
+        '<button type="button" class="home-link" data-go="impulsivas">Compras de antojo: +42% frente a octubre</button>' +
+        '<button type="button" class="home-link" data-go="habitos">Ganas más, pero apartas menos</button>' +
+        '<button type="button" class="home-link" data-go="futuro">En dos semanas puedes quedar justa</button>' +
+        "</div>"
+      : "";
+    var gasto = "";
+    if (state.gastoOk) {
+      gasto = '<p class="home-ok" role="status">' + escapeHtml(state.gastoOk) + "</p>";
+    }
+    if (state.gastoOpen && state.gastoStep === 1) {
+      gasto +=
+        '<form class="home-form" data-gasto="monto"><p>¿Cuánto?</p><input id="gasto-monto" inputmode="decimal" placeholder="Ejemplo: 55" aria-label="Cuánto">' +
+        '<button type="submit" class="btn">Siguiente</button></form>';
+    } else if (state.gastoOpen) {
+      var cats = ["comida", "café", "transporte", "salidas", "suscripciones", "escuela", "otro"];
+      gasto +=
+        '<div class="home-form"><p>¿En qué?</p><div class="home-cats">' +
+        cats
+          .map(function (c) {
+            return '<button type="button" class="home-cat" data-cat="' + c + '">' + c + "</button>";
+          })
+          .join("") +
+        "</div></div>";
+    }
+    return (
+      '<div class="home">' +
+      '<p class="home-hi">Hola, Valeria · Noviembre</p>' +
+      '<section class="home-hero"><p class="home-kicker">Tu número de hoy</p>' +
+      '<p class="home-big">−' + mxn(145) + "</p>" +
+      "<p>Hoy tienes " + mxn(1203) + ", pero ya vienen " + mxn(1348) + " en cobros.</p>" +
+      '<p class="home-light">🟡 Cuidado: lo que viene ya no cabe en lo que te queda.</p></section>' +
+      '<section class="home-next"><p class="home-kicker">Tu siguiente paso</p>' +
+      "<h3>Empieza aquí: pausa Spotify, no lo usas hace 3 meses → +" + mxn(299) + "/mes</h3>" +
+      '<button type="button" class="btn" data-go="suscripciones">Revisarlo</button>' +
+      '<button type="button" class="home-text" data-more="1">' +
+      (state.homeMore ? "Ocultar" : "Ver más") +
+      "</button>" +
+      mas +
+      '<p class="home-plain">Fugas: dinero que se va poquito a poco y casi no se nota. ' +
+      tip("fuga", "Una fuga es un gasto chico que se repite y, junto, ya pesa.") +
+      "</p></section>" +
+      '<p class="home-check">Paso 1 de 3: anota tu primer ingreso ✔️ · Paso 2: tus suscripciones · Paso 3: tu meta</p>' +
+      '<button type="button" class="btn-ghost" data-ejemplo="1">Ver con datos de ejemplo</button>' +
+      (state.ejemploMsg ? '<p class="home-ok">' + escapeHtml(state.ejemploMsg) + "</p>" : "") +
+      '<section><p class="home-kicker">Próximos cobros (14 días)</p><div class="home-strip">' +
+      "<span>28 nov · Spotify · " + mxn(299) + "</span>" +
+      "<span>1 dic · Gym · " + mxn(399) + "</span>" +
+      "<span>5 dic · Evento · " + mxn(400) + "</span>" +
+      "<span>8 dic · Material · " + mxn(250) + "</span></div></section>" +
+      '<section><p class="home-kicker">🐜 Tus gastos hormiga ' +
+      tip("hormiga", "Gastos chiquitos que se repiten, como el café o el Oxxo.") +
+      "</p><p><strong>" + mxn(1530) + "</strong>, casi 16% de lo que te entra.</p>" +
+      "<p>Café del campus " + mxn(990) + " · Oxxo y snacks " + mxn(540) + "</p>" +
+      '<button type="button" class="home-text" data-go="gastos">Ver todo</button></section>' +
+      '<section><p class="home-kicker">Meta de ahorro</p>' +
+      "<p>Viaje fin de semestre: " + mxn(600) + " de " + mxn(3000) + " ✅ ya vas al 20%</p>" +
+      '<div class="home-track"><div class="home-fill" style="width:20%"></div></div></section>' +
+      '<section><p class="home-kicker">¿Y si…?</p>' +
+      '<label for="cafe-cut">Bajar los cafés</label>' +
+      '<input id="cafe-cut" type="range" min="0" max="100" step="10" value="' + state.cafeCut + '" aria-label="Qué tanto bajas los cafés">' +
+      '<p id="cafe-out">' + escapeHtml(cafeFrase(state.cafeCut)) + "</p></section>" +
+      '<section><p class="home-kicker">Tu semana</p>' +
+      "<p>Esta semana tu mayor fuga fue delivery: " + mxn(320) + "</p>" +
+      "<p>Esta semana no hubo compras impulsivas 🎉</p></section>" +
+      "<details class=\"home-detail\"><summary>Ver detalle</summary>" +
+      "<p>Ingresos " + mxn(9800) + " · Gastos " + mxn(8597) + " · Disponible " +
+      tip("disponible", "Es lo que sobra de este mes. No incluye lo que todavía vas a pagar.") +
+      " " + mxn(1203) + "</p>" +
+      "<p>Estilo de vida " +
+      tip("estilo", "Estilo de vida: cuando ganas más y gastas más, y el ahorro no sube.") +
+      ": tus ingresos subieron y apartas menos.</p></details>" +
+      gasto +
+      '<button type="button" class="home-fab" data-gasto="abrir">+ Anotar gasto</button>' +
+      "</div>"
+    );
+  }
+
+  document.getElementById("phone").addEventListener("input", function (e) {
+    if (!e.target || e.target.id !== "cafe-cut") return;
+    state.cafeCut = Number(e.target.value);
+    var out = document.getElementById("cafe-out");
+    if (out) out.textContent = cafeFrase(state.cafeCut);
+  });
+
+  document.getElementById("phone").addEventListener("submit", function (e) {
+    var form = e.target.closest("[data-gasto='monto']");
+    if (!form) return;
+    e.preventDefault();
+    var input = document.getElementById("gasto-monto");
+    var raw = input ? String(input.value).replace(",", ".").trim() : "";
+    var n = Number(raw);
+    if (!raw || !isFinite(n) || n <= 0) {
+      state.gastoOk = "Escribe un monto, por ejemplo 55.";
+      state.gastoOpen = true;
+      state.gastoStep = 1;
+      render(false);
+      return;
+    }
+    state.gastoMonto = n;
+    state.gastoStep = 2;
+    state.gastoOk = "";
+    render(false);
+  });
+
   document.getElementById("phone").addEventListener("click", function (e) {
+    var help = e.target.closest("[data-help]");
+    if (help) {
+      var id = help.getAttribute("data-help");
+      state.help = state.help === id ? "" : id;
+      render(false);
+      return;
+    }
+    var more = e.target.closest("[data-more]");
+    if (more) {
+      state.homeMore = !state.homeMore;
+      render(false);
+      return;
+    }
+    var ejemplo = e.target.closest("[data-ejemplo]");
+    if (ejemplo) {
+      state.ejemploMsg = "Estás viendo los datos de ejemplo de Valeria.";
+      render(false);
+      return;
+    }
+    var gastoBtn = e.target.closest("[data-gasto='abrir']");
+    if (gastoBtn) {
+      state.gastoOpen = true;
+      state.gastoStep = 1;
+      state.gastoOk = "";
+      render(false);
+      return;
+    }
+    var catBtn = e.target.closest("[data-cat]");
+    if (catBtn) {
+      state.gastoCat = catBtn.getAttribute("data-cat");
+      state.gastoOpen = false;
+      state.gastoStep = 1;
+      state.gastoOk = "Listo. Anotaste " + mxn(state.gastoMonto || 0) + " en " + state.gastoCat + ". Los números de Valeria no cambian: siguen siendo el ejemplo.";
+      render(false);
+      return;
+    }
     var target = e.target.closest("[data-go], [data-uso]");
     if (!target) return;
     if (target.getAttribute("data-uso")) {
