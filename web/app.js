@@ -20,7 +20,8 @@
     showPass: false,
     draft: {},
     cookies: false,
-    cookieNote: ""
+    cookieNote: "",
+    tema: ""
   };
   try { state.cookies = sessionStorage.getItem("fbs-cookies") === "1"; } catch (err) { state.cookies = false; }
   try { state.entered = sessionStorage.getItem("fbs-in") === "1"; } catch (err2) { state.entered = false; }
@@ -141,22 +142,57 @@
     return '<div class="login-panel"><div class="info-card">' + inner + "</div></div>";
   }
 
+  var TEMAS = {
+    fugas: ["Puntos ciegos", "Son gastos que casi no ves: el café, la tienda, lo que pagas y no usas. Solos parecen poco. Juntos ya pesan."],
+    habitos: ["Hábitos", "No solo importa cuánto sale. También si se repite, y si al ganar más el ahorro no sube."],
+    futuro: ["Futuro", "Miramos los cobros que ya vienen, para avisarte antes de que el saldo quede en cero."],
+    ahorro: ["Ahorro", "Te muestra qué pasaría si pausas lo que no usas o bajas un gasto que se repite."],
+    suscripciones: ["Suscripciones", "Revisas cuáles sigues usando y cuáles puedes pausar. Tú lo decides."],
+    compras: ["Compras", "Las compras de antojo se juntan. Aquí ves cuándo aparecen y qué las detona."],
+    deteccion: ["Detección", "Juntamos lo que, compra por compra, no se nota."],
+    prediccion: ["Predicción", "Anticipamos los cobros de las próximas dos semanas."],
+    idea: ["La idea", "Financial Blind Spots ayuda a ver el dinero que se escapa, sin conectar el banco."],
+    ejemplo: ["El ejemplo", "Valeria es un caso de muestra. Sus números no son reales y sirven para recorrer la idea."],
+    guia: ["Guía", "Primero aceptas las cookies, luego entras, y un aviso te cuenta cómo está armada la página."],
+    guarda: ["Qué se guarda", "Nada de lo que escribes. Ni el correo ni la contraseña ni los números."],
+    banco: ["El banco", "No pedimos acceso al banco ni contraseñas. Tú anotas lo que quieres."],
+    autor: ["El autor", "Hecho por Julian Bustos. Es un prototipo, no la aplicación terminada."],
+    funciona: ["Cómo funciona", "Tú anotas lo que entra y lo que sale. Nosotros juntamos lo que no se nota. Tú decides."],
+    registro: ["Registro", "En esta versión los datos los capturas tú, a mano."],
+    entrar: ["Entrar", "Con cualquier correo y una contraseña de ejemplo entras a ver el recorrido de Valeria."],
+    bienvenida: ["Bienvenida", "Después de entrar verás el mes de ejemplo y podrás pasar de una sección a otra."],
+    inicio: ["Inicio", "Ahí está el número del mes y los avisos de lo que se está escapando."]
+  };
+
   function dossier() {
-    return '<section class="about" id="idea">' +
-      '<p class="chapter-index">Qué hacemos</p>' +
-      "<h2>Vemos el dinero que se te escapa.</h2>" +
-      '<ol class="about-list">' +
-      "<li><span>01</span><div><h3>Detectamos fugas</h3><p>El café, la tienda y lo que pagas sin usar. Sueltos parecen poco. Juntos ya pesan.</p></div></li>" +
-      "<li><span>02</span><div><h3>Entendemos hábitos</h3><p>No solo cuánto sale. También cuándo se repite y por qué el ahorro no sube.</p></div></li>" +
-      "<li><span>03</span><div><h3>Miramos lo que viene</h3><p>Te avisamos de los cobros próximos antes de que el saldo quede en cero.</p></div></li>" +
-      "</ol>" +
-      '<div class="about-how" id="metodo"><p class="chapter-index">Cómo</p>' +
-      "<p>Tú anotas lo que entra y lo que sale. Nosotros juntamos lo que, suelto, no se nota. Tú decides.</p>" +
-      "<p>No pedimos tu banco ni tu contraseña.</p></div></section>";
+    return '<section class="chapter" id="idea">' +
+      '<div class="hero-stage"><div class="login-hero"><p class="chapter-index">01 — La idea</p><h2>Organizarse con más claridad.</h2></div>' +
+      infoCard('<img class="plate" src="assets/mesa-claridad.jpg" alt="Cuaderno charcoal, clip dorado y un listón naranja sobre papel pastel">' +
+      "<p>Financial Blind Spots es un proyecto para ayudar a las personas a organizarse mejor de forma financiera.</p>" +
+      "<p>No es otra herramienta para anotar ingresos y gastos. Busca patrones de consumo, fugas de dinero y hábitos que suelen pasar desapercibidos.</p>") +
+      "</div></section>" +
+      '<section class="chapter" id="promesa">' +
+      '<div class="hero-stage"><div class="login-hero"><p class="chapter-index">02 — La promesa</p><h2>Detecta fugas de dinero.</h2>' +
+      '<p class="hero-lead">Entiende tus hábitos. Planifica tu futuro.</p></div>' +
+      infoCard("<p><strong>Detecta fugas de dinero.</strong> Lo que parece poco, compra por compra, se vuelve visible cuando se junta.</p>" +
+      "<p><strong>Entiende tus hábitos.</strong> Muestra cómo se mueve tu forma de gastar, no solo el saldo de hoy.</p>" +
+      "<p><strong>Planifica tu futuro.</strong> Anticipa lo que ya viene, para decidir antes de que el dinero se acabe.</p>") +
+      "</div></section>" +
+      '<section class="chapter" id="metodo">' +
+      '<div class="hero-stage"><div class="login-hero"><p class="chapter-index">03 — Cómo funciona</p><h2>Cómo funciona</h2></div>' +
+      infoCard("<p>Registras ingresos, gastos, suscripciones y compromisos.</p>" +
+      "<p>El análisis encuentra repeticiones e impacto acumulado que al ver cada compra por separado casi no se nota.</p>" +
+      "<p>Tú recibes información para decidir con más claridad, no solo un reporte de saldos.</p>") +
+      "</div></section>" +
+      '<section class="chapter" id="version">' +
+      '<div class="hero-stage"><div class="login-hero"><p class="chapter-index">04 — Esta versión</p><h2>Tú registras. Nadie entra a tu banco.</h2></div>' +
+      infoCard('<img class="plate" src="assets/pausa-cafe.jpg" alt="Taza charcoal y una hoja en blanco, con una línea de luz dorada">' +
+      "<p>En esta primera versión tú registras la información de forma voluntaria. No pedimos contraseñas ni acceso a tu banco.</p>") +
+      "</div></section>";
   }
 
-  function footLink(label, go) {
-    return '<li><button type="button" data-go="' + go + '">' + esc(label) + "</button></li>";
+  function footLink(label, id) {
+    return '<li><button type="button" data-tema="' + id + '">' + esc(label) + "</button></li>";
   }
   function footGroup(title, links) {
     return '<div class="foot-group"><p>' + esc(title) + "</p><ul>" + links + "</ul></div>";
@@ -169,22 +205,29 @@
       "<p>Hecho por Julian Bustos</p></div>" +
       '<div class="footer-cols">' +
       '<div class="foot-stack">' +
-      footGroup("Productos", footLink("Puntos ciegos", "gastos") + footLink("Hábitos", "habitos") + footLink("Futuro", "futuro") + footLink("Ahorro", "oportunidad")) +
-      footGroup("Extensions", footLink("Suscripciones", "suscripciones") + footLink("Compras", "impulsivas")) +
-      footGroup("Models", footLink("Detección", "gastos") + footLink("Predicción", "futuro")) +
+      footGroup("Productos", footLink("Puntos ciegos", "fugas") + footLink("Hábitos", "habitos") + footLink("Futuro", "futuro") + footLink("Ahorro", "ahorro")) +
+      footGroup("Extensions", footLink("Suscripciones", "suscripciones") + footLink("Compras", "compras")) +
+      footGroup("Models", footLink("Detección", "deteccion") + footLink("Predicción", "prediccion")) +
       "</div><div class=\"foot-stack\">" +
-      footGroup("Enterprise", footLink("La idea", "como") + footLink("El ejemplo", "registro")) +
-      footGroup("Programs", footLink("Guía", "guia") + footLink("Ejemplo", "registro")) +
-      footGroup("Preguntas frecuentes", '<li><a href="#faq">Qué se guarda</a></li><li><a href="#faq">El banco</a></li><li><a href="#faq">El autor</a></li>') +
+      footGroup("Enterprise", footLink("La idea", "idea") + footLink("El ejemplo", "ejemplo")) +
+      footGroup("Programs", footLink("Guía", "guia") + footLink("Ejemplo", "ejemplo")) +
+      footGroup("Preguntas frecuentes", footLink("Qué se guarda", "guarda") + footLink("El banco", "banco") + footLink("El autor", "autor")) +
       "</div><div class=\"foot-stack\">" +
-      footGroup("Developers", footLink("Cómo funciona", "como") + footLink("Registro", "registro")) +
-      footGroup("Help", footLink("Guía de inicio", "guia") + footLink("Entrar", "login")) +
+      footGroup("Developers", footLink("Cómo funciona", "funciona") + footLink("Registro", "registro")) +
+      footGroup("Help", footLink("Guía de inicio", "guia") + footLink("Entrar", "entrar")) +
       "</div><div class=\"foot-stack\">" +
-      footGroup("Company", footLink("Bienvenida", "guia") + footLink("Inicio", "inicio")) +
-      footGroup("Security", footLink("Sin el banco", "como") + footLink("Esta versión", "como")) +
+      footGroup("Company", footLink("Bienvenida", "bienvenida") + footLink("Inicio", "inicio")) +
+      footGroup("Security", footLink("Sin el banco", "banco") + footLink("Esta versión", "registro")) +
       "</div></div></div>" +
+      seguimiento() +
       '<div class="faq-inline"><p>¿Esto guarda lo que escribo? No. ¿Hay que conectar el banco? No. Es un prototipo, no la aplicación terminada.</p></div>' +
       '<p class="footer-end"><span>Hecho por Julian Bustos</span><span>Español</span></p></footer>';
+  }
+
+  function seguimiento() {
+    var tema = TEMAS[state.tema];
+    if (!tema) return '<section class="follow" id="seguimiento"><p class="chapter-index">Seguimiento</p><h2>Elige un enlace del pie.</h2><p>Preguntas frecuentes, Productos, Help y los demás abren aquí su explicación.</p></section>';
+    return '<section class="follow" id="seguimiento"><p class="chapter-index">Seguimiento</p><h2>' + esc(tema[0]) + "</h2><p>" + esc(tema[1]) + "</p></section>";
   }
 
   function loginShell() {
@@ -349,6 +392,14 @@
   });
 
   document.getElementById("app").addEventListener("click", function (e) {
+    var temaBtn = e.target.closest("[data-tema]");
+    if (temaBtn) {
+      state.tema = temaBtn.getAttribute("data-tema");
+      render(false);
+      var box = document.getElementById("seguimiento");
+      if (box && box.scrollIntoView) box.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
     var intro = e.target.closest("[data-intro]");
     if (intro) {
       state.intro = false;
