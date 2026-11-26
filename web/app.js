@@ -142,36 +142,17 @@
   }
 
   function dossier() {
-    return '<section class="chapter" id="idea">' +
-      '<p class="chapter-index">01 — La idea</p>' +
-      '<div class="hero-stage"><div class="login-hero"><h2>Organizarse con más claridad.</h2></div>' +
-      infoCard('<img class="plate" src="assets/mesa-claridad.jpg" alt="Cuaderno charcoal, clip dorado y un listón naranja sobre papel pastel">' +
-      "<p>Financial Blind Spots es un proyecto para ayudar a las personas a organizarse mejor de forma financiera.</p>" +
-      "<p>No es otra herramienta para anotar ingresos y gastos. Busca patrones de consumo, fugas de dinero y hábitos que suelen pasar desapercibidos.</p>") +
-      "</div></section>" +
-      '<section class="chapter" id="promesa">' +
-      '<p class="chapter-index">02 — La promesa</p>' +
-      '<div class="hero-stage"><div class="login-hero"><h2>Detecta fugas de dinero.</h2>' +
-      '<p class="hero-lead">Entiende tus hábitos. Planifica tu futuro.</p></div>' +
-      infoCard("<p><strong>Detecta fugas de dinero.</strong> Lo que parece poco, compra por compra, se vuelve visible cuando se junta.</p>" +
-      "<p><strong>Entiende tus hábitos.</strong> Muestra cómo se mueve tu forma de gastar, no solo el saldo de hoy.</p>" +
-      "<p><strong>Planifica tu futuro.</strong> Anticipa lo que ya viene, para decidir antes de que el dinero se acabe.</p>") +
-      "</div>" +
-      '<ul class="hero-traits"><li>Detecta fugas de dinero</li><li>Entiende tus hábitos</li><li>Planifica tu futuro</li></ul></section>' +
-      '<section class="chapter" id="metodo">' +
-      '<p class="chapter-index">03 — Cómo funciona</p>' +
-      '<div class="hero-stage"><div class="login-hero"><h2>Cómo funciona</h2></div>' +
-      infoCard("<p>Registras ingresos, gastos, suscripciones y compromisos.</p>" +
-      "<p>El análisis encuentra repeticiones e impacto acumulado que al ver cada compra por separado casi no se nota.</p>" +
-      "<p>Tú recibes información para decidir con más claridad, no solo un reporte de saldos.</p>") +
-      "</div></section>" +
-      '<section class="chapter" id="version">' +
-      '<p class="chapter-index">04 — Esta versión</p>' +
-      '<div class="hero-stage"><div class="login-hero"><h2>Tú registras. Nadie entra a tu banco.</h2>' +
-      '<p class="motto">PIENSA MEJOR. GASTA INTELIGENTE.</p></div>' +
-      infoCard('<img class="plate" src="assets/pausa-cafe.jpg" alt="Taza charcoal y una hoja en blanco, con una línea de luz dorada">' +
-      "<p>En esta primera versión tú registras la información de forma voluntaria. No pedimos contraseñas ni acceso a tu banco.</p>") +
-      "</div></section>";
+    return '<section class="about" id="idea">' +
+      '<p class="chapter-index">Qué hacemos</p>' +
+      "<h2>Vemos el dinero que se te escapa.</h2>" +
+      '<ol class="about-list">' +
+      "<li><span>01</span><div><h3>Detectamos fugas</h3><p>El café, la tienda y lo que pagas sin usar. Sueltos parecen poco. Juntos ya pesan.</p></div></li>" +
+      "<li><span>02</span><div><h3>Entendemos hábitos</h3><p>No solo cuánto sale. También cuándo se repite y por qué el ahorro no sube.</p></div></li>" +
+      "<li><span>03</span><div><h3>Miramos lo que viene</h3><p>Te avisamos de los cobros próximos antes de que el saldo quede en cero.</p></div></li>" +
+      "</ol>" +
+      '<div class="about-how" id="metodo"><p class="chapter-index">Cómo</p>' +
+      "<p>Tú anotas lo que entra y lo que sale. Nosotros juntamos lo que, suelto, no se nota. Tú decides.</p>" +
+      "<p>No pedimos tu banco ni tu contraseña.</p></div></section>";
   }
 
   function footLink(label, go) {

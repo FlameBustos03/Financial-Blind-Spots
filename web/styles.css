@@ -371,7 +371,7 @@ h2 { font-size: 1.7rem; line-height: 1.12; font-weight: 500; letter-spacing: -0.
 }
 
 /* Entrada: login y el proyecto, en pantallas completas */
-html.is-entry { scroll-snap-type: y mandatory; }
+html.is-entry { scroll-snap-type: y proximity; }
 .entry { background: var(--bg); color: var(--charcoal); }
 .login, .chapter {
   min-height: 100dvh;
@@ -789,3 +789,36 @@ button, a, .spot, .chip, .side button, .login-mark, .figure-panel, .login-card, 
 .float-note p { margin: 0 0 12px; text-align: left; }
 .float-note .btn, .float-note .btn-ghost { width: auto; min-height: 44px; margin: 0; }
 .float-note .cookie-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.about {
+  background: var(--bg);
+  color: var(--charcoal);
+  border-top: 1px solid var(--line);
+  padding: 88px 22px 72px;
+  scroll-snap-align: none;
+}
+.about h2 {
+  font-size: 2.8rem;
+  line-height: 0.95;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  max-width: 12ch;
+  margin: 0 0 28px;
+}
+.about-list { list-style: none; margin: 0; padding: 0; }
+.about-list li {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 12px;
+  border-top: 1px solid var(--line);
+  padding: 20px 0;
+}
+.about-list span { color: var(--gold); letter-spacing: 0.12em; font-size: 0.85rem; }
+.about-list h3 { margin: 0 0 6px; font-size: 1.35rem; font-weight: 500; }
+.about-list p, .about-how p { margin: 0; text-align: left; }
+.about-how { margin-top: 36px; max-width: 36rem; }
+.about-how p + p { margin-top: 10px; }
+@media (min-width: 960px) {
+  .about { padding: 120px 8vw 100px; }
+  .about h2 { font-size: 5rem; }
+  .about-list { max-width: 760px; }
+}
