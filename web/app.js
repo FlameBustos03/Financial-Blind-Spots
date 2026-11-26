@@ -24,6 +24,8 @@
   };
   try { state.cookies = sessionStorage.getItem("fbs-cookies") === "1"; } catch (err) { state.cookies = false; }
   try { state.entered = sessionStorage.getItem("fbs-in") === "1"; } catch (err2) { state.entered = false; }
+  state.intro = true;
+  try { if (sessionStorage.getItem("fbs-told") === "1") state.intro = false; } catch (err3) { state.intro = true; }
 
   function mxn(n) {
     return "$" + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
@@ -207,12 +209,9 @@
   function loginShell() {
     var entrarOn = state.auth === "entrar" || state.auth === "recuperar" || state.auth === "aviso" ? " on" : "";
     var cuentaOn = state.auth === "cuenta" ? " on" : "";
-    return '<div class="entry"><section class="login"><header class="hero-nav">' +
-      '<a class="hero-brand" href="#login"><img src="img/logo-fbs.jpg" alt="Logotipo de Financial Blind Spots"><strong>Financial Blind Spots</strong></a>' +
-      '<nav class="hero-links" aria-label="Secciones"><a href="#idea">La idea</a><a href="#metodo">Cómo funciona</a><a href="#faq">Preguntas</a></nav></header>' +
-      '<div class="hero-stage"><div class="login-hero">' +
-      "<h1>Descubre lo que podrías estar pasando por alto.</h1>" +
-      '<p class="hero-lead">Una inteligencia financiera que ve más allá de tus números.</p>' +
+    return '<div class="entry"><section class="login"><div class="login-hero">' +
+      '<img class="login-mark" src="img/logo-fbs.jpg" alt="Logotipo de Financial Blind Spots, una alcancía en naranja">' +
+      "<h1>Financial Blind Spots</h1>" +
       '<p class="motto">PIENSA MEJOR. GASTA INTELIGENTE.</p></div>' +
       '<div class="login-panel"><div class="login-card">' +
       '<div class="login-switch" role="tablist">' +
@@ -220,7 +219,7 @@
       '<button type="button" data-auth="cuenta" class="' + cuentaOn + '">Crear cuenta</button></div>' +
       loginForm() +
       '<p class="login-note">Esto es un prototipo, no una app terminada. Cualquier correo y contraseña de ejemplo te dejan entrar. Nada de lo que escribas se guarda.</p>' +
-      '</div></div></div><ul class="hero-traits"><li>Detecta fugas de dinero</li><li>Entiende tus hábitos</li><li>Planifica tu futuro</li><li>Sin conectar el banco</li></ul></section>' + dossier() + footer() + "</div>";
+      '</div></div><p class="login-cue">Desliza</p></section>' + dossier() + footer() + "</div>";
   }
 
   function cookieWall() {
@@ -247,29 +246,36 @@
     return '<div class="gate"><header class="top"><button type="button" class="brand" data-go="bienvenida"><img src="img/logo-fbs.jpg" alt="Logotipo de Financial Blind Spots, una alcancía en naranja"><span><strong>Financial Blind Spots</strong><em>Prototipo web</em></span></button></header><main class="page">' + body + "</main></div>";
   }
 
+  function floats() {
+    var html = "";
+    if (!state.cookies) {
+      var note = state.cookieNote ? "<p>" + esc(state.cookieNote) + "</p>" : "<p>Esta visita solo recuerda que aceptaste. No guarda tu correo ni los números del ejemplo.</p>";
+      html += '<aside class="float-note" role="dialog" aria-label="Cookies"><p><strong>Cookies de esta sesión.</strong></p>' + note +
+        '<div class="cookie-actions"><button type="button" class="btn" data-cookie="aceptar">Aceptar</button>' +
+        '<button type="button" class="btn-ghost" data-cookie="rechazar">Ahora no</button></div></aside>';
+    } else if (state.entered && state.intro) {
+      html += '<aside class="float-note" role="dialog" aria-label="Sobre la app"><p><strong>Sobre esta app.</strong> Vas a ver el ejemplo de Valeria. El menú de la izquierda cambia de sección. Nada de lo que toques se guarda.</p>' +
+        '<button type="button" class="btn" data-intro="1">Entendido</button></aside>';
+    }
+    return html;
+  }
+
   function render(scroll) {
     var kept = window.scrollY;
-    if (!state.cookies) {
-      document.documentElement.className = "";
-      document.body.className = "is-cookies";
-      document.title = "Cookies — Financial Blind Spots";
-      document.getElementById("app").innerHTML = cookieWall();
-      window.scrollTo(0, 0);
-      return;
-    }
+    var root = document.getElementById("app");
     if (state.screen === "guia") {
       document.documentElement.className = "";
       document.body.className = "is-gate";
       document.title = "Bienvenida — Financial Blind Spots";
-      document.getElementById("app").innerHTML = guideShell();
+      root.innerHTML = guideShell() + floats();
       window.scrollTo(0, 0);
       return;
     }
-    if (state.screen === "login") {
+    if (!state.entered || state.screen === "login") {
       document.documentElement.className = "is-entry";
       document.body.className = "is-login";
       document.title = "Iniciar sesión — Financial Blind Spots";
-      document.getElementById("app").innerHTML = loginShell();
+      root.innerHTML = loginShell() + floats();
       window.scrollTo(0, scroll === false ? kept : 0);
       return;
     }
@@ -278,7 +284,7 @@
     var body = window.FBSPages(state, { mxn: mxn, esc: esc, row: row, note: note, bar: bar, chip: chip, goBtn: goBtn, fugaSubs: fugaSubs, ahorroMes: ahorroMes })[state.screen];
     var app = !!APP[state.screen];
     document.body.className = app ? "is-app" : "is-gate";
-    document.getElementById("app").innerHTML = app ? appShell(body) : gateShell(body);
+    root.innerHTML = (app ? appShell(body) : gateShell(body)) + floats();
     if (scroll !== false) window.scrollTo(0, 0);
   }
 
@@ -343,8 +349,9 @@
       }
     }
     state.entered = true;
+    state.intro = true;
     try { sessionStorage.setItem("fbs-in", "1"); } catch (err) {}
-    go("guia");
+    go("inicio");
   }
 
   window.addEventListener("hashchange", function () {
@@ -361,6 +368,13 @@
   });
 
   document.getElementById("app").addEventListener("click", function (e) {
+    var intro = e.target.closest("[data-intro]");
+    if (intro) {
+      state.intro = false;
+      try { sessionStorage.setItem("fbs-told", "1"); } catch (err) {}
+      render(false);
+      return;
+    }
     var cookie = e.target.closest("[data-cookie]");
     if (cookie) {
       if (cookie.getAttribute("data-cookie") === "aceptar") {
@@ -370,7 +384,7 @@
         if (!state.entered) state.screen = "login";
         render();
       } else {
-        state.cookieNote = "Para ver el inicio de sesión hay que aceptar las cookies de esta sesión.";
+        state.cookieNote = "Si aceptas, no te volvemos a mostrar este aviso en esta visita.";
         render(false);
       }
       return;
