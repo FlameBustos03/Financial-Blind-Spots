@@ -35,14 +35,38 @@ window.FBSPages = function (state, api) {
       "</div></div>";
 
     s.inicio =
-      '<div class="dash"><header class="dash-head"><div><p class="kicker">Noviembre 2026</p><h1>Hola, Valeria</h1></div></header>' +
-      '<section class="figure-panel">' + readout("Te queda este mes", 1203, "Es la cifra que se ve tranquila. Al lado está lo que esa cifra no cuenta.") + "</section>" +
-      '<section class="findings"><div class="findings-head"><h2>Cinco puntos ciegos</h2><p>No es que no registres tu dinero: es que algunos comportamientos se ven claros solo cuando se juntan.</p></div><div class="spots">' +
-      spot("gastos", "Detección", "Gastos pequeños que no ves", "Cafés y Oxxo suman " + mxn(1530) + " este mes.") +
-      spot("suscripciones", "Detección", "Suscripciones poco usadas", mxn(fugaSubs()) + " en servicios que casi no usas.") +
-      spot("impulsivas", "Comportamiento", "Compras impulsivas", "+42% frente a octubre. Hay detonantes que se repiten.") +
-      spot("habitos", "Comportamiento", "Tu capacidad de ahorro se está reduciendo", "Subieron tus ingresos, pero también el estilo de vida.") +
-      spot("futuro", "Predicción", "En dos semanas podrías ir justa de dinero", "El disponible de hoy no cuenta lo que ya viene.") +
+      '<div class="home"><header class="dash-head"><div><p class="kicker">Noviembre 2026</p><h1>Hola, Valeria</h1>' +
+      "<p class=\"lede\">Hoy tienes $1,203, pero ya vienen $1,348. Esto es lo que ese número no dice.</p></div></header>" +
+      '<div class="home-grid">' +
+      '<section class="product-panel">' +
+      '<div class="panel-top"><span>Tu número de hoy</span><span>Ejemplo</span></div>' +
+      readout("Disponible", 1203, "Ya restando lo que se ve. Abajo está lo que ya tiene fecha.") +
+      '<div class="leak-list">' +
+      '<button type="button" class="leak-row" data-go="gastos"><span class="leak-pct">16%</span><span><strong>Cafés y Oxxo</strong><em>$990 y $540. Más que el transporte.</em></span><span class="num">$1,530</span></button>' +
+      '<button type="button" class="leak-row" data-go="impulsivas"><span class="leak-pct">9%</span><span><strong>Compras no planeadas</strong><em>42% más que en octubre.</em></span><span class="num">$850</span></button>' +
+      '<button type="button" class="leak-row" data-go="suscripciones"><span class="leak-pct">' + (fugaSubs() ? "7%" : "—") + '</span><span><strong>Spotify y gimnasio</strong><em>' + (fugaSubs() ? mxn(fugaSubs()) + " marcados como casi sin uso." : "Los dejaste como servicios que sí usas.") + "</em></span><span class=\"num\">" + mxn(fugaSubs()) + "</span></button>" +
+      '<button type="button" class="leak-row" data-go="futuro"><span class="leak-pct">14d</span><span><strong>Ya viene</strong><em>Spotify, gimnasio, evento y material.</em></span><span class="num">$1,348</span></button>' +
+      "</div></section>" +
+      '<div class="home-side">' +
+      '<section class="next-step"><p class="kicker">Tu siguiente paso</p><h2>Pausa Spotify</h2>' +
+      "<p>Lleva 3 meses sin usarse. Son $299 cada mes, antes de mirar los otros avisos.</p>" +
+      goBtn("suscripciones", "Revisarlo") + "</section>" +
+      '<section class="product-panel slim"><p class="kicker">Próximos cobros · 14 días</p><ol class="charge-list">' +
+      "<li><span>28 nov</span><strong>Spotify</strong><b class=\"num\">$299</b></li>" +
+      "<li><span>1 dic</span><strong>Gimnasio</strong><b class=\"num\">$399</b></li>" +
+      "<li><span>5 dic</span><strong>Evento</strong><b class=\"num\">$400</b></li>" +
+      "<li><span>8 dic</span><strong>Material</strong><b class=\"num\">$250</b></li>" +
+      "</ol></section>" +
+      '<section class="product-panel slim"><p class="kicker">Viaje fin de semestre</p>' +
+      '<p class="panel-num num small">$600</p><p class="panel-why">De $3,000. Ya vas al 20%.</p>' +
+      '<div class="meter"><span>Meta</span><i style="--w:20%"></i><b class="num">20%</b></div></section>' +
+      "</div></div>" +
+      '<section class="findings"><div class="findings-head"><h2>Si quieres el detalle</h2><p>Los cinco avisos siguen aquí. El primero ya está arriba: pausar lo que no se usa.</p></div><div class="spots">' +
+      spot("gastos", "Fuga", "Gastos pequeños que no ves", "Cafés y Oxxo suman " + mxn(1530) + " este mes.") +
+      spot("suscripciones", "Fuga", "Suscripciones poco usadas", mxn(fugaSubs()) + " en servicios que casi no usas.") +
+      spot("impulsivas", "Hábito", "Compras impulsivas", "+42% frente a octubre. Hay detonantes que se repiten.") +
+      spot("habitos", "Hábito", "Cada mes apartas menos", "Subieron tus ingresos, pero también el estilo de vida.") +
+      spot("futuro", "Futuro", "En dos semanas podrías ir justa", "El disponible de hoy no cuenta lo que ya viene.") +
       "</div></section></div>";
 
     s.gastos =

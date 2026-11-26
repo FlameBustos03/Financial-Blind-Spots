@@ -164,31 +164,85 @@
     inicio: ["Inicio", "Ahí está el número del mes y los avisos de lo que se está escapando."]
   };
 
+  function leakRow(pct, name, amount, note) {
+    return '<div class="leak-row"><span class="leak-pct">' + esc(pct) + '</span><span><strong>' + esc(name) + '</strong><em>' + esc(note) + '</em></span><span class="num">' + esc(amount) + "</span></div>";
+  }
+
   function dossier() {
-    return '<section class="chapter" id="idea">' +
-      '<div class="hero-stage"><div class="login-hero"><p class="chapter-index">01 — La idea</p><h2>Organizarse con más claridad.</h2></div>' +
-      infoCard('<img class="plate" src="assets/mesa-claridad.jpg" alt="Cuaderno charcoal, clip dorado y un listón naranja sobre papel pastel">' +
-      "<p>Financial Blind Spots es un proyecto para ayudar a las personas a organizarse mejor de forma financiera.</p>" +
-      "<p>No es otra herramienta para anotar ingresos y gastos. Busca patrones de consumo, fugas de dinero y hábitos que suelen pasar desapercibidos.</p>") +
+    return '<div class="story">' +
+      '<section class="story-hero" id="producto">' +
+      '<div class="story-copy"><p class="chapter-index">Lo que el saldo no dice</p>' +
+      "<h2>Deja de preguntarte en qué se te va el dinero.</h2>" +
+      "<p>Financial Blind Spots junta lo que, compra por compra, no se nota. Tú registras ingresos, gastos y compromisos. Nadie entra a tu banco.</p>" +
+      '<ul class="stat-row">' +
+      "<li><strong>$1,530</strong><span>Cafés y Oxxo. Casi 16% del ingreso.</span></li>" +
+      "<li><strong>$1,348</strong><span>Cobros con fecha en los próximos 14 días.</span></li>" +
+      "<li><strong>$698</strong><span>Spotify y gimnasio, casi sin usarse.</span></li>" +
+      "</ul></div>" +
+      '<aside class="product-panel" aria-label="Así se ve el mes de ejemplo">' +
+      '<div class="panel-top"><span>Valeria · Noviembre</span><span>Ejemplo</span></div>' +
+      '<p class="kicker">Hoy tiene</p><p class="panel-num num">$1,203</p>' +
+      "<p class=\"panel-why\">Pero ya vienen $1,348. Cada porcentaje es parte del ingreso de $9,800.</p>" +
+      '<div class="leak-list">' +
+      leakRow("16%", "Cafés y Oxxo", "$1,530", "Más que todo el transporte del mes.") +
+      leakRow("9%", "Compras no planeadas", "$850", "42% más que en octubre.") +
+      leakRow("7%", "Spotify y gimnasio", "$698", "Tú confirmas si de verdad los usas.") +
+      leakRow("7%", "Transporte", "$680", "El punto de comparación, no la fuga.") +
+      "</div></aside></section>" +
+
+      '<section class="feat-block" id="claro">' +
+      '<div class="feat-intro"><p class="chapter-index">Tres cosas, no dieciocho</p>' +
+      "<h2>Menos promesas. El mes, a la vista.</h2>" +
+      "<p>No hay chat, ni inversiones, ni una lista larga de funciones. Hay fugas, hábitos y lo que ya viene. Cada cifra de abajo sale del mismo mes de ejemplo.</p></div>" +
+      '<div class="feat-grid">' +
+      '<article class="feat-card"><p>01</p><h3>Fugas</h3><p>El café de $990 y el Oxxo de $540 se sienten chicos. Juntos son $1,530.</p></article>' +
+      '<article class="feat-card"><p>02</p><h3>Hábitos</h3><p>En septiembre apartaba $1,600. Este mes, $1,203. Ganar más no se volvió ahorro.</p></article>' +
+      '<article class="feat-card"><p>03</p><h3>Futuro</h3><p>En 14 días entran $1,348. Hoy se ven $1,203. La diferencia ya está fechada.</p></article>' +
+      '<article class="feat-card"><p>04</p><h3>Suscripciones</h3><p>Spotify lleva meses quieto. El gimnasio, dos visitas. Tú dices si se pausan.</p></article>' +
+      '<article class="feat-card"><p>05</p><h3>Sin el banco</h3><p>Los números los anotas tú. No pedimos usuario, contraseña ni acceso a la cuenta.</p></article>' +
+      '<article class="feat-card"><p>06</p><h3>Un solo paso</h3><p>El primero es uno: pausar Spotify son $299 al mes, no cinco avisos iguales.</p></article>' +
       "</div></section>" +
-      '<section class="chapter" id="promesa">' +
-      '<div class="hero-stage"><div class="login-hero"><p class="chapter-index">02 — La promesa</p><h2>Detecta fugas de dinero.</h2>' +
-      '<p class="hero-lead">Entiende tus hábitos. Planifica tu futuro.</p></div>' +
-      infoCard("<p><strong>Detecta fugas de dinero.</strong> Lo que parece poco, compra por compra, se vuelve visible cuando se junta.</p>" +
-      "<p><strong>Entiende tus hábitos.</strong> Muestra cómo se mueve tu forma de gastar, no solo el saldo de hoy.</p>" +
-      "<p><strong>Planifica tu futuro.</strong> Anticipa lo que ya viene, para decidir antes de que el dinero se acabe.</p>") +
+
+      '<section class="band" id="fugas">' +
+      '<div class="band-copy"><p class="chapter-index">Fugas</p><h2>Lo barato, junto, ya no es barato.</h2>' +
+      "<p>Bajar los cafés a la mitad liberaría $765 este mes. En seis meses, $4,590. No hace falta conectar nada: hace falta ver el total.</p></div>" +
+      '<div class="product-panel slim">' +
+      '<div class="meter"><span>Cafés</span><i style="--w:100%"></i><b class="num">$990</b></div>' +
+      '<div class="meter"><span>Transporte</span><i style="--w:69%"></i><b class="num">$680</b></div>' +
+      '<div class="meter"><span>Oxxo</span><i style="--w:55%"></i><b class="num">$540</b></div>' +
       "</div></section>" +
-      '<section class="chapter" id="metodo">' +
-      '<div class="hero-stage"><div class="login-hero"><p class="chapter-index">03 — Cómo funciona</p><h2>Cómo funciona</h2></div>' +
-      infoCard("<p>Registras ingresos, gastos, suscripciones y compromisos.</p>" +
-      "<p>El análisis encuentra repeticiones e impacto acumulado que al ver cada compra por separado casi no se nota.</p>" +
-      "<p>Tú recibes información para decidir con más claridad, no solo un reporte de saldos.</p>") +
+
+      '<section class="band flip" id="habitos">' +
+      '<div class="band-copy"><p class="chapter-index">Hábitos</p><h2>El ingreso subió. El ahorro no.</h2>' +
+      "<p>En octubre empezó a trabajar los fines de semana. Entraron $3,300 más, y también crecieron el delivery y las salidas. Esa es la señal.</p></div>" +
+      '<div class="product-panel slim">' +
+      '<div class="meter"><span>Septiembre</span><i style="--w:100%"></i><b class="num">$1,600</b></div>' +
+      '<div class="meter"><span>Octubre</span><i style="--w:88%"></i><b class="num">$1,400</b></div>' +
+      '<div class="meter"><span>Noviembre</span><i style="--w:75%"></i><b class="num">$1,203</b></div>' +
       "</div></section>" +
-      '<section class="chapter" id="version">' +
-      '<div class="hero-stage"><div class="login-hero"><p class="chapter-index">04 — Esta versión</p><h2>Tú registras. Nadie entra a tu banco.</h2></div>' +
-      infoCard('<img class="plate" src="assets/pausa-cafe.jpg" alt="Taza charcoal y una hoja en blanco, con una línea de luz dorada">' +
-      "<p>En esta primera versión tú registras la información de forma voluntaria. No pedimos contraseñas ni acceso a tu banco.</p>") +
-      "</div></section>";
+
+      '<section class="band" id="futuro">' +
+      '<div class="band-copy"><p class="chapter-index">Futuro</p><h2>Hoy alcanza. En dos semanas, no.</h2>' +
+      "<p>Los cuatro cobros ya están en el calendario. Sumados pasan lo que hoy parece libre. La idea es verlo antes de que el saldo quede en cero.</p></div>" +
+      '<div class="product-panel slim"><ol class="charge-list">' +
+      "<li><span>28 nov</span><strong>Spotify</strong><b class=\"num\">$299</b></li>" +
+      "<li><span>1 dic</span><strong>Gimnasio</strong><b class=\"num\">$399</b></li>" +
+      "<li><span>5 dic</span><strong>Evento</strong><b class=\"num\">$400</b></li>" +
+      "<li><span>8 dic</span><strong>Material</strong><b class=\"num\">$250</b></li>" +
+      "<li class=\"charge-sum\"><span>14 días</span><strong>Ya viene</strong><b class=\"num\">$1,348</b></li>" +
+      "</ol></div></section>" +
+
+      '<section class="case-strip" id="ejemplo">' +
+      "<p class=\"chapter-index\">El mismo mes, cuadrado</p>" +
+      "<h2>Valeria, noviembre. Un ejemplo, no una reseña.</h2>" +
+      '<ul>' +
+      "<li><span>Ingresos</span><strong class=\"num\">$9,800</strong></li>" +
+      "<li><span>Gastos</span><strong class=\"num\">$8,597</strong></li>" +
+      "<li><span>Disponible</span><strong class=\"num\">$1,203</strong></li>" +
+      "<li><span>Ya viene</span><strong class=\"num\">$1,348</strong></li>" +
+      "</ul>" +
+      "<p>Arriba está la puerta. Con un correo y una contraseña de ejemplo entras a recorrer este mes. Nada de lo que escribas se guarda.</p>" +
+      "</section></div>";
   }
 
   function footLink(label, id) {
