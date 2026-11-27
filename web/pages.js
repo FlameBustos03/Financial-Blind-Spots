@@ -32,6 +32,33 @@ window.FBSPages = function (state, api) {
       return '<li><span>' + esc(it.fecha) + "</span><strong>" + esc(it.nombre) + '</strong><em class="tag">' + tag + "</em>" + action + tools + '<b class="num">' + (it.tipo === "ingreso" ? "+" : "") + mxn(it.monto) + "</b></li>";
     }).join("");
   }
+  function subsPulse() {
+    var S = window.FBSStore;
+    var strip = S.nextCharges(3).map(function (c) {
+      return "<li><span>" + esc(c.rel) + "</span><strong>" + esc(c.nombre) + '</strong><b class="num">' + mxn(c.monto) + "</b></li>";
+    }).join("");
+    return '<section class="subs-pulse"><ol class="due-strip">' + (strip || "<li>No hay cobros próximos.</li>") + "</ol>" +
+      '<div class="saved-banner"><span>Ahorro anual recuperado</span><strong class="num">' + mxn(S.annualSaved()) + " / año</strong></div>" +
+      '<div class="leak-kpi"><span>Fugas detectadas</span><strong class="num">' + mxn(S.leakMonthly()) + " / mes</strong></div></section>";
+  }
+  function subCard(id, nombre, monto, meta, usoKey) {
+    var off = !!(window.FBSStore.find(id) && window.FBSStore.find(id).cancelada);
+    return '<div class="sub-card' + (off ? " is-off" : "") + '"><div class="name">' + esc(nombre) + " · " + mxn(monto) + ' / mes</div><div class="meta">' + esc(meta) + "</div>" +
+      (off ? '<span class="tag ok">Cancelada</span><button type="button" class="text-link" data-act="deshacer-cancel" data-id="' + id + '">Deshacer</button>' : '<div class="chips">' + chip(usoKey, "si", state[usoKey], "Sí la uso") + chip(usoKey, "poco", state[usoKey], "Casi no la uso") + "</div>" + '<button type="button" class="btn-ghost" data-act="cancelar" data-id="' + id + '">Marcar cancelada</button>') +
+      "</div>";
+  }
+  function ghostCards() {
+    return window.FBSStore.ghosts().map(function (g) {
+      var off = !!g.cancelada;
+      return '<div class="sub-card' + (off ? " is-off" : "") + '"><div class="name">' + esc(g.nombre) + " · " + mxn(g.mensual) + ' / mes</div><div class="meta">Gasto anual de ' + mxn(g.anual) + "</div>" +
+        (off ? '<span class="tag ok">Cancelada</span><button type="button" class="text-link" data-act="deshacer-cancel" data-id="' + g.id + '">Deshacer</button>' : '<button type="button" class="btn-ghost" data-act="cancelar" data-id="' + g.id + '">Marcar cancelada</button>') +
+        "</div>";
+    }).join("");
+  }
+  function bankRow(b) {
+    return '<article class="bank"><span class="bank-badge">' + esc(b.letra) + "</span><div><strong>" + esc(b.nombre) + "</strong><em>" + esc(b.mask) + " · Sincronizado hace 2h</em></div>" +
+      '<button type="button" class="switch' + (b.on ? " on" : "") + '" data-act="banco-toggle" data-id="' + b.id + '" aria-label="' + esc(b.nombre) + '"></button></article>';
+  }
   function commandHead() {
     var S = window.FBSStore;
     var snap = S.snapshot();
@@ -51,7 +78,7 @@ window.FBSPages = function (state, api) {
     var ghosts = S.ghosts().map(function (g) {
       return '<li><span>' + esc(g.nombre) + '</span><b class="num">' + mxn(g.mensual) + '/mes</b><button type="button" class="switch' + (g.activo ? " on" : "") + '" data-act="fantasma" data-id="' + g.id + '" aria-label="Activar ' + esc(g.nombre) + '"></button></li>';
     }).join("") || "<li>Este perfil no tiene gastos anuales.</li>";
-    return '<header class="dash-head"><div><p class="kicker">' + esc(S.profileRole()) + " · " + esc(S.todayLabel) + '</p><h1>Hola, ' + esc(S.profileName()) + "</h1>" +
+    return '<header class="dash-head"><div><p class="kicker">' + esc(S.profileRole()) + " · " + esc(S.todayLabel) + ' <span class="sync-badge"><i></i>' + S.activeBanks() + " cuentas sincronizadas • Demo</span></p><h1>Hola, " + esc(S.profileName()) + "</h1>" +
       "<p class=\"lede\">Hoy tienes " + mxn(snap.saldo) + ", pero ya vienen " + mxn(snap.comprometido) + ". Esto es lo que ese número no dice.</p></div>" +
       '<div class="dash-actions">' + hz(30) + hz(60) + hz(90) +
       '<button type="button" class="btn-ghost" data-act="permitir">¿Me lo puedo permitir?</button>' +
@@ -150,6 +177,7 @@ window.FBSPages = function (state, api) {
       "</div></section></div>";
 
     s.gastos =
+      subsPulse() +
       detail("img/paso-02.jpg", "Café, snack y recibos de gastos pequeños",
         '<p class="kicker">Detección · Fuga de dinero</p><h1>Gastos pequeños recurrentes</h1>' +
         "<p>Cada café se siente barato. Juntos ya no lo son.</p>" +
@@ -159,16 +187,14 @@ window.FBSPages = function (state, api) {
         goBtn("suscripciones", "Ver suscripciones", true));
 
     s.suscripciones =
+      subsPulse() +
       detail("img/paso-04.jpg", "Lupa sobre un café y audífonos de una suscripción",
         '<p class="kicker">Detección · Pagos recurrentes</p><h1>Suscripciones</h1>' +
         "<p>Detectamos la recurrencia. Tú nos dices si de verdad te sirven: así señalamos las que podrían estar de más.</p>" +
-        '<div class="sub-card"><div class="name">Spotify · ' + mxn(299) + ' / mes</div><div class="meta">Sin usar desde hace 3 meses</div><div class="chips">' +
-        chip("usoSpotify", "si", state.usoSpotify, "Sí la uso") + chip("usoSpotify", "poco", state.usoSpotify, "Casi no la uso") +
-        "</div></div>" +
-        '<div class="sub-card"><div class="name">Gimnasio · ' + mxn(399) + ' / mes</div><div class="meta">Fuiste 2 veces este mes</div><div class="chips">' +
-        chip("usoGym", "si", state.usoGym, "Sí la uso") + chip("usoGym", "poco", state.usoGym, "Casi no la uso") +
-        "</div></div>" +
+        subCard("spotify", "Spotify", 299, "Sin usar desde hace 3 meses", "usoSpotify") +
+        subCard("gym", "Gimnasio", 399, "Fuiste 2 veces este mes", "usoGym") +
         '<div class="sub-card"><div class="name">iCloud</div><div class="meta">Sigue en uso. No entra en el recorte.</div></div>' +
+        ghostCards() +
         readout("Podrías dejar de pagar", fugaSubs(), fugaSubs() > 0 ? "Es lo que marcaste como casi sin uso." : "Por ahora no marcaste nada de más.") +
         goBtn("impulsivas", "Ver compras impulsivas", true));
 
@@ -207,6 +233,15 @@ window.FBSPages = function (state, api) {
     var gymRow = state.usoGym === "poco"
       ? row("Pausar el gimnasio hasta que lo uses", mxn(399))
       : row("Gimnasio · lo dejaste como servicio que sí usas", mxn(0));
+
+    s.configuracion =
+      '<p class="kicker">Configuración</p><h1>Cuentas y bancos conectados</h1>' +
+      "<p>La ingesta es de solo lectura. Puedes apagar una cuenta o simular un estado de cuenta.</p>" +
+      '<div class="bank-list">' + window.FBSStore.banks().map(bankRow).join("") + "</div>" +
+      '<button type="button" class="btn" data-act="conectar">+ Conectar cuenta o subir PDF</button>' +
+      '<section class="product-panel prefs"><p class="kicker">Preferencias</p><h2>Privacidad de los montos</h2>' +
+      "<p>Oculta las cifras cuando miras la pantalla en un lugar público.</p>" +
+      '<button type="button" class="btn-ghost" data-act="privacidad">' + (state.privacy ? "Mostrar montos" : "Ocultar montos") + "</button></section>";
 
     s.oportunidad =
       '<p class="kicker">Para decidir con más claridad</p><h1>Podrías ahorrar ' + mxn(ahorroMes()) + " este mes</h1>" +

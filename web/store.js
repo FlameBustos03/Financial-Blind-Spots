@@ -97,6 +97,16 @@ window.FBSStore = (function () {
     var saved = JSON.parse(localStorage.getItem(KEY) || "null");
     if (saved && saved.books && saved.books.valeria) data = saved;
   } catch (err) {}
+  if (!data.banks) {
+    data.banks = [
+      { id: "bbva", nombre: "BBVA Débito", mask: "•••• 4821", on: true, letra: "BB" },
+      { id: "nu", nombre: "Nu Crédito", mask: "•••• 9034", on: true, letra: "Nu" },
+      { id: "mp", nombre: "Mercado Pago", mask: "Cuenta digital", on: true, letra: "MP" }
+    ];
+  }
+  Object.keys(data.books).forEach(function (key) {
+    if (!data.books[key].cancelled) data.books[key].cancelled = {};
+  });
 
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (err) {}
@@ -106,7 +116,7 @@ window.FBSStore = (function () {
   function occurrences(item, days) {
     var end = addDays(TODAY, days);
     var out = [];
-    if (item.pagado) return out;
+    if (item.pagado || item.cancelada) return out;
     if (item.tipo === "ingreso") {
       var di = parse(item.fecha);
       if (di >= TODAY && di <= end) out.push({ id: item.id, nombre: item.nombre, monto: item.monto, fecha: iso(di), tipo: item.tipo, categoria: item.categoria, signo: 1 });
@@ -286,6 +296,47 @@ window.FBSStore = (function () {
       return found;
     },
     csv: csv,
+    nextCharges: function (n) {
+      return upcoming(45).slice(0, n || 3).map(function (o) {
+        var days = daysBetween(TODAY, parse(o.fecha));
+        var rel = days <= 0 ? "Hoy" : days === 1 ? "En 1 día" : "En " + days + " días";
+        return { rel: rel, nombre: o.nombre, monto: o.monto };
+      });
+    },
+    cancel: function (id) {
+      if (!book().cancelled) book().cancelled = {};
+      book().moves.forEach(function (m) { if (m.id === id) m.cancelada = true; });
+      (book().ghosts || []).forEach(function (g) { if (g.id === id) { g.cancelada = true; g.activo = false; } });
+      book().cancelled[id] = true;
+      save();
+    },
+    undoCancel: function (id) {
+      if (!book().cancelled) book().cancelled = {};
+      book().moves.forEach(function (m) { if (m.id === id) m.cancelada = false; });
+      (book().ghosts || []).forEach(function (g) { if (g.id === id) { g.cancelada = false; g.activo = true; } });
+      delete book().cancelled[id];
+      save();
+    },
+    annualSaved: function () {
+      var n = 0;
+      book().moves.forEach(function (m) { if (m.cancelada && m.tipo !== "ingreso") n += m.monto * 12; });
+      (book().ghosts || []).forEach(function (g) { if (g.cancelada) n += g.anual; });
+      return n;
+    },
+    leakMonthly: function () {
+      var n = 0;
+      book().moves.forEach(function (m) {
+        if (m.tipo === "recurrente" && !m.cancelada && !m.pagado) n += m.monto;
+      });
+      (book().ghosts || []).forEach(function (g) { if (g.activo && !g.cancelada) n += g.mensual; });
+      return n;
+    },
+    banks: function () { return data.banks; },
+    activeBanks: function () { return data.banks.filter(function (b) { return b.on; }).length; },
+    toggleBank: function (id) {
+      data.banks.forEach(function (b) { if (b.id === id) b.on = !b.on; });
+      save();
+    },
     profileName: function () { return book().nombre; },
     profileRole: function () { return book().rol; }
   };

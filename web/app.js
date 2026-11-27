@@ -3,12 +3,12 @@
 
   var ORDER = [
     "login", "guia", "bienvenida", "como", "registro", "inicio", "gastos",
-    "suscripciones", "impulsivas", "habitos", "futuro", "oportunidad"
+    "suscripciones", "impulsivas", "habitos", "futuro", "oportunidad", "configuracion"
   ];
 
   var APP = {
     inicio: 1, gastos: 1, suscripciones: 1, impulsivas: 1,
-    habitos: 1, futuro: 1, oportunidad: 1
+    habitos: 1, futuro: 1, oportunidad: 1, configuracion: 1
   };
 
   var state = {
@@ -52,7 +52,9 @@
   } catch (err5) {}
 
   function mxn(n) {
-    return "$" + String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    var v = Math.round(Number(n) || 0);
+    var sign = v < 0 ? "-" : "";
+    return sign + "$" + String(Math.abs(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
   }
   function saveData() {
     try {
@@ -138,6 +140,7 @@
       sideButton("oportunidad", "Ahorro", true) +
       sideButton("habitos", "Hábitos") +
       sideButton("futuro", "Futuro") +
+      sideButton("configuracion", "Cuentas") +
       '</nav><div class="side-foot">' + profileBlock() + '</div></aside><div class="stage"><header class="mob-bar"><button type="button" class="brand" data-go="inicio"><img src="img/logo-fbs.jpg" alt=""><span><strong>Financial Blind Spots</strong><em>Valeria</em></span></button>' + profileBlock() + '</header><main class="page">' +
       subnav() + body + '</main></div><nav class="tabs" aria-label="Secciones">' +
       tabs.map(function (t) {
@@ -431,6 +434,7 @@
       '<button type="button" data-act="perfil" data-perfil="mateo">Mateo · Asalariado</button>' +
       '<button type="button" data-act="perfil" data-perfil="limpio">Cuenta limpia</button>' +
       '<button type="button" data-act="privacidad"><span>Modo privacidad</span><i class="switch' + (state.privacy ? " on" : "") + '"></i></button>' +
+      '<button type="button" data-go="configuracion">Cuentas y bancos</button>' +
       '<button type="button" data-act="pedir-reset">Reiniciar datos del perfil</button>' +
       '<hr>' +
       '<button type="button" class="danger" data-act="salir"><span>Cerrar sesión</span></button>' +
@@ -527,8 +531,13 @@
       var despues = snap.disponible - mensual;
       var safe = Math.round(despues / snap.days);
       var tone = despues < 0 ? "Rojo: provoca déficit" : despues < 800 ? "Ámbar: te deja justo" : "Verde: adelante";
+      var antes = Math.max(snap.disponible, 1);
+      var ancho = Math.max(4, Math.min(100, Math.round((Math.max(despues, 0) / antes) * 100)));
       verdict = '<div class="quote tone-' + (despues < 0 ? "bad" : despues < 800 ? "warn" : "good") + '">' +
-        "<p>" + esc(tone) + "</p><p>Disponible real: " + mxn(snap.disponible) + " → <strong class=\"num\">" + mxn(despues) + "</strong></p>" +
+        "<p>" + esc(tone) + "</p>" +
+        '<div class="impact-compare"><div><span>Antes</span><b class="num">' + mxn(snap.disponible) + '</b></div><div><span>Después</span><b class="num">' + mxn(despues) + "</b></div></div>" +
+        '<div class="peek-track impact-track" aria-label="Impacto en tu saldo real"><i style="--w:' + ancho + '%"></i></div>' +
+        "<p>Impacto en tu saldo real</p>" +
         "<p>Gasto seguro al día: <strong class=\"num\">" + mxn(safe) + "</strong></p>" +
         '<button type="button" class="btn" data-act="comprometer">Agregarlo a mis compromisos</button></div>';
     }
@@ -577,6 +586,7 @@
       '<div class="login-hero">' +
       '<span class="pig-live"><img class="login-mark" src="img/logo-fbs.jpg" alt="Logotipo de Financial Blind Spots, una alcancía en naranja"><i class="pig-coin" aria-hidden="true"></i></span>' +
       '<p class="login-pill">Sin conectar el banco</p>' +
+      '<p class="login-pill beta">Beta privada • Finanzas personales en México</p>' +
       "<h1>Financial Blind Spots</h1>" +
       '<p class="login-lead">El número de <em>hoy</em> no dice lo que ya viene.</p>' +
       '<p class="login-deck">Tú anotas lo que entra y lo que sale. Aquí se junta lo que, compra por compra, no se nota.</p>' +
@@ -637,6 +647,13 @@
     if (state.modal) html += recordModal();
     if (state.afford) html += affordModal();
     if (state.palette) html += paletteModal();
+    if (state.connect) {
+      html += '<div class="modal-lock"><div class="cookie-card" role="dialog"><p class="kicker">Ingesta</p><h2>Conectar cuenta o subir PDF</h2>' +
+        '<button type="button" class="choice' + (state.connectMode === "banco" ? " on" : "") + '" data-act="modo-conexion" data-modo="banco"><strong>Conexión bancaria automática</strong><span>Solo lectura vía Open Banking</span></button>' +
+        '<button type="button" class="choice' + (state.connectMode === "pdf" ? " on" : "") + '" data-act="modo-conexion" data-modo="pdf"><strong>Subir estado de cuenta en PDF</strong><span>Sin contraseñas</span></button>' +
+        (state.connectMode === "pdf" ? '<button type="button" class="dropzone" data-act="procesar-pdf">Suelta el PDF aquí, o tócalo para simular la carga</button>' : "") +
+        '<button type="button" class="btn-ghost" data-act="cerrar-conectar">Cerrar</button></div></div>';
+    }
     if (state.privacyInfo) {
       html += '<div class="modal-lock"><div class="cookie-card" role="dialog"><p class="kicker">Privacidad</p><h2>100% en tu navegador</h2>' +
         "<p>Financial Blind Spots no pide el usuario ni la contraseña del banco. Lo que anotas se queda en este navegador. Cerrar sesión olvida quién entró, no borra el ejemplo hasta que reinicies el perfil.</p>" +
@@ -916,6 +933,28 @@
       if (kind === "permitir") { state.afford = true; state.palette = false; render(false); return; }
       if (kind === "cerrar-afford") { state.afford = false; render(false); return; }
       if (kind === "privacidad-info") { state.privacyInfo = !state.privacyInfo; render(false); return; }
+      if (kind === "cancelar") {
+        window.FBSStore.cancel(act.getAttribute("data-id"));
+        state.toast = "Suscripción cancelada";
+        render(false);
+        return;
+      }
+      if (kind === "deshacer-cancel") {
+        window.FBSStore.undoCancel(act.getAttribute("data-id"));
+        state.toast = "Cancelación deshecha";
+        render(false);
+        return;
+      }
+      if (kind === "banco-toggle") {
+        window.FBSStore.toggleBank(act.getAttribute("data-id"));
+        state.toast = "Cuenta actualizada";
+        render(false);
+        return;
+      }
+      if (kind === "conectar") { state.connect = true; state.connectMode = "banco"; render(false); return; }
+      if (kind === "cerrar-conectar") { state.connect = false; render(false); return; }
+      if (kind === "modo-conexion") { state.connectMode = act.getAttribute("data-modo"); render(false); return; }
+      if (kind === "procesar-pdf") { state.connect = false; state.toast = "Estado de cuenta procesado (Demo)"; render(false); return; }
       if (kind === "casa") {
         if (state.entered) go("inicio");
         else { var home = document.getElementById("entrada"); if (home) home.scrollIntoView({ behavior: "smooth" }); }
