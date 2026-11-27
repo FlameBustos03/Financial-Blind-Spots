@@ -100,9 +100,10 @@
       : "";
     var autocomplete = opts.auto ? ' autocomplete="' + opts.auto + '"' : "";
     var value = state.draft[name] ? ' value="' + esc(state.draft[name]) + '"' : "";
+    var placeholder = opts.placeholder ? ' placeholder="' + esc(opts.placeholder) + '"' : "";
     return '<label class="field"><span>' + esc(label) + '</span>' +
       (opts.reveal ? '<div class="pass">' : "") +
-      '<input name="' + name + '" type="' + type + '"' + autocomplete + value + (opts.required ? " required" : "") + ">" +
+      '<input name="' + name + '" type="' + type + '"' + autocomplete + placeholder + value + (opts.required ? " required" : "") + ">" +
       extra + (opts.reveal ? "</div>" : "") + "</label>";
   }
 
@@ -112,7 +113,7 @@
     if (state.auth === "recuperar") {
       return '<h2>Recuperar contraseña</h2><p class="login-help">Escribe el correo de tu cuenta y te dejamos un enlace para elegir una nueva contraseña.</p>' +
         '<form data-auth-form="recuperar">' + error +
-        field("email", "Correo", "email", { auto: "email", required: true }) +
+        field("email", "Correo", "email", { auto: "email", required: true, placeholder: "tu@correo.com" }) +
         '<button type="submit" class="btn">Enviar enlace</button></form>' +
         '<button type="button" class="btn-ghost" data-auth="entrar">Volver a iniciar sesión</button>';
     }
@@ -123,16 +124,16 @@
     if (state.auth === "cuenta") {
       return '<h2>Crear cuenta</h2><p class="login-help">Registra tu correo para entrar al recorrido. En esta primera versión no se guarda nada.</p>' +
         '<form data-auth-form="cuenta">' + error +
-        field("nombre", "Nombre", "text", { auto: "name", required: true }) +
-        field("email", "Correo", "email", { auto: "email", required: true }) +
-        field("password", "Contraseña", passType, { auto: "new-password", required: true, reveal: true }) +
-        field("password2", "Confirmar contraseña", passType, { auto: "new-password", required: true }) +
+        field("nombre", "Nombre", "text", { auto: "name", required: true, placeholder: "Tu nombre" }) +
+        field("email", "Correo", "email", { auto: "email", required: true, placeholder: "tu@correo.com" }) +
+        field("password", "Contraseña", passType, { auto: "new-password", required: true, reveal: true, placeholder: "4 caracteres o más" }) +
+        field("password2", "Confirmar contraseña", passType, { auto: "new-password", required: true, placeholder: "Otra vez" }) +
         '<button type="submit" class="btn">Crear cuenta</button></form>';
     }
-    return '<h2>Iniciar sesión</h2><p class="login-help">Entra con tu correo o usuario para ver tus puntos ciegos.</p>' +
+    return '<h2>Iniciar sesión</h2><p class="login-help">Entra para ver el mes de ejemplo.</p>' +
       '<form data-auth-form="entrar">' + error +
-      field("email", "Correo o usuario", "text", { auto: "username", required: true }) +
-      field("password", "Contraseña", passType, { auto: "current-password", required: true, reveal: true }) +
+      field("email", "Correo o usuario", "text", { auto: "username", required: true, placeholder: "tu@correo.com" }) +
+      field("password", "Contraseña", passType, { auto: "current-password", required: true, reveal: true, placeholder: "4 caracteres o más" }) +
       '<div class="login-row"><label class="check"><input type="checkbox" name="recordar"> Recordarme</label>' +
       '<button type="button" class="text-link" data-auth="recuperar">Olvidé mi contraseña</button></div>' +
       '<button type="submit" class="btn">Entrar</button></form>';
@@ -295,17 +296,35 @@
   function loginShell() {
     var entrarOn = state.auth === "entrar" || state.auth === "recuperar" || state.auth === "aviso" ? " on" : "";
     var cuentaOn = state.auth === "cuenta" ? " on" : "";
-    return '<div class="entry"><section class="login"><div class="login-hero">' +
+    return '<div class="entry"><section class="login" id="entrada">' +
+      '<nav class="login-nav" aria-label="Secciones de la página">' +
+      '<a class="hero-brand" href="#entrada" data-jump="entrada"><img src="img/logo-fbs.jpg" alt=""><strong>Financial Blind Spots</strong></a>' +
+      '<div class="hero-links">' +
+      '<a href="#producto" data-jump="producto">Cómo funciona</a>' +
+      '<a href="#camino" data-jump="camino">El camino</a>' +
+      '<a href="#ysi" data-jump="ysi">¿Y si…?</a>' +
+      '<a href="#faq" data-jump="faq">Preguntas</a>' +
+      "</div></nav>" +
+      '<div class="login-hero">' +
       '<span class="pig-live"><img class="login-mark" src="img/logo-fbs.jpg" alt="Logotipo de Financial Blind Spots, una alcancía en naranja"><i class="pig-coin" aria-hidden="true"></i></span>' +
+      '<p class="login-pill">Sin conectar el banco</p>' +
       "<h1>Financial Blind Spots</h1>" +
-      '<p class="motto">PIENSA MEJOR. GASTA INTELIGENTE.</p></div>' +
+      '<p class="login-lead">El número de hoy no dice lo que ya viene.</p>' +
+      '<p class="login-deck">Tú anotas lo que entra y lo que sale. Aquí se junta lo que, compra por compra, no se nota.</p>' +
+      '<p class="motto">PIENSA MEJOR. GASTA INTELIGENTE.</p>' +
+      '<a class="login-cue" href="#producto" data-jump="producto">Conoce cómo funciona</a></div>' +
       '<div class="login-panel"><div class="login-card">' +
       '<div class="login-switch" role="tablist">' +
       '<button type="button" data-auth="entrar" class="' + entrarOn + '">Iniciar sesión</button>' +
       '<button type="button" data-auth="cuenta" class="' + cuentaOn + '">Crear cuenta</button></div>' +
       loginForm() +
       '<p class="login-note">Esto es un prototipo, no una app terminada. Cualquier correo y contraseña de ejemplo te dejan entrar. Nada de lo que escribas se guarda.</p>' +
-      '</div></div><p class="login-cue">Desliza</p></section>' + dossier() + footer() + "</div>";
+      '</div></div>' +
+      '<ul class="login-proofs">' +
+      "<li><strong>Tú registras</strong><span>Nadie entra a tu banco.</span></li>" +
+      "<li><strong>Un ejemplo</strong><span>El mes de Valeria ya está armado.</span></li>" +
+      "<li><strong>Un paso</strong><span>Pausar lo que no usas.</span></li>" +
+      "</ul></section>" + dossier() + footer() + "</div>";
   }
 
   function cookieWall() {
@@ -454,6 +473,15 @@
   });
 
   document.getElementById("app").addEventListener("click", function (e) {
+    var jump = e.target.closest("[data-jump]");
+    if (jump) {
+      var spot = document.getElementById(jump.getAttribute("data-jump"));
+      if (spot && spot.scrollIntoView) {
+        e.preventDefault();
+        spot.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      return;
+    }
     var temaBtn = e.target.closest("[data-tema]");
     if (temaBtn) {
       state.tema = temaBtn.getAttribute("data-tema");
