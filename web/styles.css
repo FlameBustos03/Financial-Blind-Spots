@@ -724,6 +724,150 @@ body.cookies-locked #app > :not(.cookie-lock) { pointer-events: none; user-selec
 }
 .login .btn:hover { background: linear-gradient(#d85a1c, #bd4e17); }
 .login .btn:active { transform: scale(0.98); }
+.demo-btn { margin-top: 8px; font-size: 0.86rem; }
+.sim-chip {
+  grid-column: 1 / -1;
+  justify-self: start;
+  border: 1px solid var(--brand-border);
+  background: var(--brand-soft);
+  color: var(--brand-text);
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.sim-chip.on { background: var(--brand); color: #fff; border-color: var(--brand); }
+.profile { position: relative; }
+.profile-btn, .nav-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.profile-btn {
+  min-height: 40px;
+  padding: 4px 10px 4px 4px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+}
+.avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff0e6;
+  color: #c2410c;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.profile-name { max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; font-size: 0.88rem; }
+.profile-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 40;
+  width: 260px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  padding: 6px;
+}
+.profile-menu button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 40px;
+  border: 0;
+  background: transparent;
+  border-radius: 8px;
+  color: var(--ink);
+  font-weight: 600;
+  text-align: left;
+  padding: 0 10px;
+}
+.profile-menu button:hover { background: var(--bg); }
+.profile-menu hr { border: 0; border-top: 1px solid var(--line); margin: 6px 0; }
+.profile-menu .danger { color: #b91c1c; }
+.switch {
+  width: 36px;
+  height: 20px;
+  border-radius: 99px;
+  background: #e4e4e7;
+  position: relative;
+  display: inline-block;
+}
+.switch.on { background: var(--brand); }
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform var(--fast) var(--ease);
+}
+.switch.on::after { transform: translateX(16px); }
+.side-foot { margin-top: auto; padding-top: 12px; }
+.side .profile-menu { top: auto; bottom: calc(100% + 8px); }
+.charge-list .text-link { white-space: nowrap; }
+.side .profile, .mob-bar .profile { width: 100%; }
+.side .profile-btn, .mob-bar .profile-btn { width: 100%; }
+.mob-bar .profile-menu { left: auto; right: 0; }
+.dash-head { display: flex; justify-content: space-between; gap: 16px; align-items: flex-end; flex-wrap: wrap; }
+.dash-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.dash-actions .btn, .dash-actions .btn-ghost { width: auto; }
+.filters { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
+.filters .chip { flex: none; }
+.modal-lock {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 22px;
+  background: rgba(24, 24, 27, 0.4);
+}
+.modal-lock .field select, .field select {
+  font: inherit;
+  font-size: 1rem;
+  color: var(--ink);
+  background: #fafafa;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+.toast {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 90;
+  background: #18181b;
+  color: #fff;
+  border-radius: 12px;
+  padding: 12px 14px;
+  box-shadow: var(--shadow);
+  font-size: 0.92rem;
+}
+body.is-private .num,
+body.is-private .readout-num,
+body.is-private .panel-num,
+body.is-private .peek b,
+body.is-private .meter b {
+  filter: blur(6px);
+  user-select: none;
+}
+.charge-list .text-link { font-size: 0.78rem; color: var(--brand); }
+.empty { color: var(--faint); border: 0; }
 .login-note { font-size: 0.75rem; padding: 8px 10px; background: rgba(255, 247, 237, 0.7); }
 .eye-btn {
   display: inline-flex;

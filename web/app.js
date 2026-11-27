@@ -21,15 +21,77 @@
     draft: {},
     cookies: false,
     cookieNote: "",
-    tema: ""
+    tema: "",
+    userEmail: "",
+    userName: "",
+    menu: false,
+    privacy: false,
+    extras: [],
+    paid: {},
+    filtro: "todos",
+    simular: false,
+    modal: false,
+    askReset: false,
+    toast: ""
   };
   try { state.cookies = sessionStorage.getItem("fbs-cookies") === "1"; } catch (err) { state.cookies = false; }
   try { state.entered = sessionStorage.getItem("fbs-in") === "1"; } catch (err2) { state.entered = false; }
   state.intro = true;
   try { if (sessionStorage.getItem("fbs-told") === "1") state.intro = false; } catch (err3) { state.intro = true; }
+  try {
+    var savedUser = JSON.parse(sessionStorage.getItem("fbs-user") || "null");
+    if (savedUser) { state.userEmail = savedUser.email || ""; state.userName = savedUser.nombre || ""; }
+  } catch (err4) {}
+  try {
+    var savedData = JSON.parse(sessionStorage.getItem("fbs-data") || "null");
+    if (savedData) {
+      state.extras = savedData.extras || [];
+      state.paid = savedData.paid || {};
+      state.privacy = !!savedData.privacy;
+    }
+  } catch (err5) {}
 
   function mxn(n) {
-    return "$" + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    return "$" + String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  }
+  function saveData() {
+    try {
+      sessionStorage.setItem("fbs-data", JSON.stringify({ extras: state.extras, paid: state.paid, privacy: state.privacy }));
+    } catch (err) {}
+  }
+  function initials() {
+    var raw = (state.userName || state.userEmail || "Valeria").replace(/@.*/, "");
+    var parts = raw.split(/[\s._-]+/).filter(Boolean);
+    var a = (parts[0] || "V").charAt(0);
+    var b = parts[1] ? parts[1].charAt(0) : "";
+    return (a + b).toUpperCase();
+  }
+  function shortUser() {
+    var n = state.userName || state.userEmail || "Valeria";
+    return n.length > 22 ? n.slice(0, 20) + "…" : n;
+  }
+  function baseMoves() {
+    return [
+      { id: "spotify", fecha: "28 nov", nombre: "Spotify", monto: 299, tipo: "recurrente" },
+      { id: "gym", fecha: "1 dic", nombre: "Gimnasio", monto: 399, tipo: "recurrente" },
+      { id: "evento", fecha: "5 dic", nombre: "Evento", monto: 400, tipo: "proximo" },
+      { id: "material", fecha: "8 dic", nombre: "Material", monto: 250, tipo: "proximo" }
+    ].concat(state.extras || []);
+  }
+  function vieneTotal() {
+    var n = 0;
+    baseMoves().forEach(function (it) { if (!state.paid[it.id]) n += Number(it.monto) || 0; });
+    return n;
+  }
+  var toastTimer;
+  function armToast() {
+    if (!state.toast) return;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      state.toast = "";
+      var node = document.querySelector(".toast");
+      if (node) node.remove();
+    }, 2800);
   }
   function fugaSubs() {
     return (state.usoSpotify === "poco" ? 299 : 0) + (state.usoGym === "poco" ? 399 : 0);
@@ -86,7 +148,7 @@
       sideButton("oportunidad", "Ahorro", true) +
       sideButton("habitos", "Hábitos") +
       sideButton("futuro", "Futuro") +
-      '</nav></aside><div class="stage"><header class="mob-bar"><button type="button" class="brand" data-go="inicio"><img src="img/logo-fbs.jpg" alt=""><span><strong>Financial Blind Spots</strong><em>Valeria</em></span></button></header><main class="page">' +
+      '</nav><div class="side-foot">' + profileBlock() + '</div></aside><div class="stage"><header class="mob-bar"><button type="button" class="brand" data-go="inicio"><img src="img/logo-fbs.jpg" alt=""><span><strong>Financial Blind Spots</strong><em>Valeria</em></span></button>' + profileBlock() + '</header><main class="page">' +
       subnav() + body + '</main></div><nav class="tabs" aria-label="Secciones">' +
       tabs.map(function (t) {
         return '<button type="button" data-go="' + t[0] + '"' + (tabOn(t[0]) ? ' class="active"' : "") + ">" + t[1] + "</button>";
@@ -139,7 +201,8 @@
       field("password", "Contraseña", passType, { auto: "current-password", required: true, reveal: true, placeholder: "4 caracteres o más" }) +
       '<div class="login-row"><label class="check"><input type="checkbox" name="recordar"> Recordarme</label>' +
       '<button type="button" class="text-link" data-auth="recuperar">Olvidé mi contraseña</button></div>' +
-      '<button type="submit" class="btn">Entrar</button></form>';
+      '<button type="submit" class="btn">Entrar</button>' +
+      '<button type="button" class="btn-ghost demo-btn" data-act="demo">Probar demo de Valeria sin escribir correo →</button></form>';
   }
 
   function infoCard(inner) {
@@ -296,6 +359,74 @@
     return '<section class="follow" id="seguimiento"><p class="chapter-index">Seguimiento</p><h2>' + esc(tema[0]) + "</h2><p>" + esc(tema[1]) + "</p></section>";
   }
 
+  function peekWidget() {
+    var viene = 1348 + (state.simular ? 400 : 0);
+    var pct = Math.max(8, Math.min(100, Math.round((1203 / viene) * 100)));
+    return '<div class="peek" aria-label="Mes de ejemplo">' +
+      '<div><span>Hoy</span><b class="num">$1,203</b></div>' +
+      '<div><span>Ya viene</span><b class="num peek-warn">' + mxn(viene) + "</b></div>" +
+      '<div class="peek-track" title="Lo que ya viene pasa el número de hoy"><i style="--w:' + pct + '%"></i></div>' +
+      '<button type="button" class="sim-chip' + (state.simular ? " on" : "") + '" data-act="simular">' +
+      (state.simular ? "Quitar gasto imprevisto" : "+ Simular gasto imprevisto ($400)") + "</button></div>";
+  }
+
+  function menuHtml() {
+    return '<div class="profile-menu" role="menu">' +
+      '<button type="button" data-go="inicio">Ir a mi panel</button>' +
+      '<button type="button" data-act="privacidad"><span>Modo privacidad</span><i class="switch' + (state.privacy ? " on" : "") + '"></i></button>' +
+      '<button type="button" data-act="pedir-reset">Reiniciar datos de ejemplo</button>' +
+      '<hr>' +
+      '<button type="button" class="danger" data-act="salir"><span>Cerrar sesión</span></button>' +
+      "</div>";
+  }
+
+  function profileBlock() {
+    var open = state.menu ? " open" : "";
+    return '<div class="profile' + open + '">' +
+      '<button type="button" class="profile-btn" data-menu="toggle" aria-expanded="' + (state.menu ? "true" : "false") + '" aria-label="Cuenta">' +
+      '<span class="avatar">' + esc(initials()) + "</span>" +
+      '<span class="profile-name">' + esc(shortUser()) + "</span>" +
+      '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M6 9l6 6 6-6"/></svg></button>' +
+      (state.menu ? menuHtml() : "") + "</div>";
+  }
+
+  function navAccount() {
+    if (!state.entered) return '<a class="nav-cta" href="#ejemplo" data-jump="ejemplo">Ver ejemplo</a>';
+    return profileBlock();
+  }
+
+  function enterSession(email, nombre, message) {
+    state.entered = true;
+    state.userEmail = email;
+    state.userName = nombre || (email.split("@")[0] || "Valeria");
+    state.menu = false;
+    state.authError = "";
+    state.toast = message || "Sesión iniciada";
+    try {
+      sessionStorage.setItem("fbs-in", "1");
+      sessionStorage.setItem("fbs-user", JSON.stringify({ email: state.userEmail, nombre: state.userName }));
+    } catch (err) {}
+    try { state.intro = sessionStorage.getItem("fbs-told") !== "1"; } catch (err2) { state.intro = true; }
+    go("inicio");
+  }
+
+  function logout() {
+    state.entered = false;
+    state.screen = "login";
+    state.userEmail = "";
+    state.userName = "";
+    state.menu = false;
+    state.privacy = false;
+    state.modal = false;
+    state.toast = "Sesión cerrada correctamente";
+    try {
+      sessionStorage.removeItem("fbs-in");
+      sessionStorage.removeItem("fbs-user");
+    } catch (err) {}
+    if (location.hash !== "#login") location.hash = "login";
+    else render();
+  }
+
   function loginShell() {
     var entrarOn = state.auth === "entrar" || state.auth === "recuperar" || state.auth === "aviso" ? " on" : "";
     var cuentaOn = state.auth === "cuenta" ? " on" : "";
@@ -307,7 +438,7 @@
       '<a href="#camino" data-jump="camino">El camino</a>' +
       '<a href="#ysi" data-jump="ysi">¿Y si…?</a>' +
       '<a href="#faq" data-jump="faq">Preguntas</a>' +
-      '<a class="nav-cta" href="#ejemplo" data-jump="ejemplo">Ver ejemplo</a>' +
+      navAccount() +
       "</div></nav>" +
       '<div class="login-hero">' +
       '<span class="pig-live"><img class="login-mark" src="img/logo-fbs.jpg" alt="Logotipo de Financial Blind Spots, una alcancía en naranja"><i class="pig-coin" aria-hidden="true"></i></span>' +
@@ -315,11 +446,7 @@
       "<h1>Financial Blind Spots</h1>" +
       '<p class="login-lead">El número de <em>hoy</em> no dice lo que ya viene.</p>' +
       '<p class="login-deck">Tú anotas lo que entra y lo que sale. Aquí se junta lo que, compra por compra, no se nota.</p>' +
-      '<div class="peek" aria-label="Mes de ejemplo">' +
-      '<div><span>Hoy</span><b class="num">$1,203</b></div>' +
-      '<div><span>Ya viene</span><b class="num peek-warn">$1,348</b></div>' +
-      '<div class="peek-track" title="Lo que ya viene pasa el número de hoy"><i style="--w:89%"></i></div>' +
-      "</div>" +
+      peekWidget() +
       '<p class="motto">PIENSA MEJOR. GASTA INTELIGENTE.</p>' +
       '<a class="login-cue" href="#producto" data-jump="producto">Conoce cómo funciona <span aria-hidden="true">→</span></a></div>' +
       '<div class="login-panel"><div class="login-card">' +
@@ -373,6 +500,25 @@
       html += '<aside class="float-note" role="dialog" aria-label="Sobre la app"><p><strong>Sobre esta app.</strong> Vas a ver el ejemplo de Valeria. El menú de la izquierda cambia de sección. Nada de lo que toques se guarda.</p>' +
         '<button type="button" class="btn" data-intro="1">Entendido</button></aside>';
     }
+    if (state.modal) {
+      html += '<div class="modal-lock"><form class="cookie-card" data-record="1">' +
+        '<p class="kicker">Nuevo registro</p><h2>Agregar al mes</h2>' +
+        '<label class="field"><span>Nombre</span><input name="reg-nombre" required placeholder="Seguro, café, renta"></label>' +
+        '<label class="field"><span>Monto</span><input name="reg-monto" required inputmode="numeric" placeholder="400"></label>' +
+        '<label class="field"><span>Fecha</span><input name="reg-fecha" required placeholder="12 dic"></label>' +
+        '<label class="field"><span>Categoría</span><select name="reg-cat">' +
+        "<option>Comida</option><option>Café</option><option>Transporte</option><option>Salidas</option><option>Suscripciones</option><option>Escuela</option><option>Otro</option>" +
+        "</select></label>" +
+        '<button type="submit" class="btn">Guardar</button>' +
+        '<button type="button" class="btn-ghost" data-act="cerrar-modal">Cancelar</button></form></div>';
+    }
+    if (state.askReset) {
+      html += '<div class="modal-lock"><div class="cookie-card" role="dialog" aria-modal="true">' +
+        "<h2>Reiniciar datos de ejemplo</h2><p>Vuelves al mes inicial de Valeria. Los registros que agregaste se quitan.</p>" +
+        '<button type="button" class="btn" data-act="reiniciar-si">Reiniciar</button>' +
+        '<button type="button" class="btn-ghost" data-act="reiniciar-no">Cancelar</button></div></div>';
+    }
+    if (state.toast) html += '<div class="toast" role="status">' + esc(state.toast) + "</div>";
     return html;
   }
 
@@ -382,7 +528,9 @@
       var accept = document.querySelector("[data-cookie='aceptar']");
       if (accept) accept.focus();
     }
+    if (state.privacy) document.body.classList.add("is-private");
     markNav();
+    armToast();
   }
 
   function render(scroll) {
@@ -408,7 +556,7 @@
     }
     document.documentElement.className = "";
     document.title = "Financial Blind Spots";
-    var body = window.FBSPages(state, { mxn: mxn, esc: esc, row: row, note: note, bar: bar, chip: chip, goBtn: goBtn, fugaSubs: fugaSubs, ahorroMes: ahorroMes })[state.screen];
+    var body = window.FBSPages(state, { mxn: mxn, esc: esc, row: row, note: note, bar: bar, chip: chip, goBtn: goBtn, fugaSubs: fugaSubs, ahorroMes: ahorroMes, vieneTotal: vieneTotal, baseMoves: baseMoves })[state.screen];
     var app = !!APP[state.screen];
     document.body.className = app ? "is-app" : "is-gate";
     root.innerHTML = (app ? appShell(body) : gateShell(body)) + floats();
@@ -476,10 +624,7 @@
         return;
       }
     }
-    state.entered = true;
-    state.intro = true;
-    try { sessionStorage.setItem("fbs-in", "1"); } catch (err) {}
-    go("inicio");
+    enterSession(email, mode === "cuenta" ? authValue(form, "nombre") : state.draft.nombre, "Sesión iniciada");
   }
 
   window.addEventListener("hashchange", function () {
@@ -489,6 +634,21 @@
   });
 
   document.getElementById("app").addEventListener("submit", function (e) {
+    var record = e.target.closest("form[data-record]");
+    if (record) {
+      e.preventDefault();
+      var nombre = (record.querySelector('[name="reg-nombre"]').value || "").trim();
+      var monto = parseInt(String(record.querySelector('[name="reg-monto"]').value || "").replace(/[^\d]/g, ""), 10);
+      var fecha = (record.querySelector('[name="reg-fecha"]').value || "").trim();
+      var cat = record.querySelector('[name="reg-cat"]').value;
+      if (!nombre || !monto || !fecha) return;
+      state.extras.push({ id: "x" + Date.now(), fecha: fecha, nombre: nombre, monto: monto, tipo: cat === "Suscripciones" ? "recurrente" : "proximo", categoria: cat });
+      state.modal = false;
+      state.toast = "Registro agregado";
+      saveData();
+      render(false);
+      return;
+    }
     var form = e.target.closest("form");
     if (!form || !form.getAttribute("data-auth-form")) return;
     e.preventDefault();
@@ -505,6 +665,69 @@
   });
 
   document.getElementById("app").addEventListener("click", function (e) {
+    var act = e.target.closest("[data-act]");
+    if (act) {
+      var kind = act.getAttribute("data-act");
+      if (kind === "demo") {
+        enterSession("valeria@ejemplo.com", "Valeria", "Entraste con el ejemplo de Valeria");
+        return;
+      }
+      if (kind === "simular") {
+        state.simular = !state.simular;
+        render(false);
+        return;
+      }
+      if (kind === "salir") { logout(); return; }
+      if (kind === "privacidad") {
+        state.privacy = !state.privacy;
+        state.menu = false;
+        state.toast = state.privacy ? "Montos ocultos" : "Montos visibles";
+        saveData();
+        render(false);
+        return;
+      }
+      if (kind === "pedir-reset") { state.menu = false; state.askReset = true; render(false); return; }
+      if (kind === "reiniciar-no") { state.askReset = false; render(false); return; }
+      if (kind === "reiniciar-si") {
+        state.extras = [];
+        state.paid = {};
+        state.usoSpotify = "poco";
+        state.usoGym = "poco";
+        state.filtro = "todos";
+        state.simular = false;
+        state.askReset = false;
+        state.toast = "Datos de ejemplo restaurados";
+        saveData();
+        render(false);
+        return;
+      }
+      if (kind === "nuevo") { state.modal = true; state.menu = false; render(false); return; }
+      if (kind === "cerrar-modal") { state.modal = false; render(false); return; }
+    }
+    var paid = e.target.closest("[data-paid]");
+    if (paid) {
+      state.paid[paid.getAttribute("data-paid")] = true;
+      state.toast = "Marcado como pagado";
+      saveData();
+      render(false);
+      return;
+    }
+    var filtro = e.target.closest("[data-filtro]");
+    if (filtro) {
+      state.filtro = filtro.getAttribute("data-filtro");
+      render(false);
+      return;
+    }
+    var menuBtn = e.target.closest("[data-menu]");
+    if (menuBtn) {
+      state.menu = !state.menu;
+      render(false);
+      return;
+    }
+    if (state.menu && !e.target.closest(".profile")) {
+      state.menu = false;
+      render(false);
+    }
     var jump = e.target.closest("[data-jump]");
     if (jump) {
       var spot = document.getElementById(jump.getAttribute("data-jump"));
@@ -565,6 +788,7 @@
       }
       return;
     }
+    state.menu = false;
     go(target.getAttribute("data-go"));
   });
 

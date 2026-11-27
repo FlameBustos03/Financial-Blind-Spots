@@ -2,6 +2,31 @@ window.FBSPages = function (state, api) {
   var mxn = api.mxn, esc = api.esc, row = api.row, note = api.note;
   var bar = api.bar, chip = api.chip, goBtn = api.goBtn;
   var fugaSubs = api.fugaSubs, ahorroMes = api.ahorroMes;
+  function moves() { return api.baseMoves(); }
+  function viene() { return api.vieneTotal(); }
+  function shownMoves() {
+    var f = state.filtro || "todos";
+    return moves().filter(function (it) {
+      var pagado = !!(state.paid && state.paid[it.id]);
+      if (f === "pagados") return pagado;
+      if (f === "recurrentes") return it.tipo === "recurrente";
+      if (f === "proximos") return !pagado;
+      return true;
+    });
+  }
+  function filterBtn(id, label) {
+    return '<button type="button" class="chip' + ((state.filtro || "todos") === id ? " on" : "") + '" data-filtro="' + id + '">' + esc(label) + "</button>";
+  }
+  function chargeRows() {
+    var list = shownMoves();
+    if (!list.length) return '<li class="empty">Nada en este filtro.</li>';
+    return list.map(function (it) {
+      var pagado = !!(state.paid && state.paid[it.id]);
+      var tag = pagado ? "Pagado" : (it.tipo === "recurrente" ? "Recurrente" : "Próximo");
+      var action = pagado ? "" : '<button type="button" class="text-link" data-paid="' + esc(it.id) + '">Marcar pagado</button>';
+      return '<li><span>' + esc(it.fecha) + "</span><strong>" + esc(it.nombre) + '</strong><em class="tag">' + tag + "</em>" + action + '<b class="num">' + mxn(it.monto) + "</b></li>";
+    }).join("");
+  }
   function pages() {
     var s = {};
     s.bienvenida =
@@ -36,28 +61,28 @@ window.FBSPages = function (state, api) {
 
     s.inicio =
       '<div class="home"><header class="dash-head"><div><p class="kicker">Noviembre 2026</p><h1>Hola, Valeria</h1>' +
-      "<p class=\"lede\">Hoy tienes $1,203, pero ya vienen $1,348. Esto es lo que ese número no dice.</p></div></header>" +
+      '<p class="lede">Hoy tienes $1,203, pero ya vienen ' + mxn(viene()) + ". Esto es lo que ese número no dice.</p></div>" +
+      '<div class="dash-actions"><button type="button" class="btn" data-act="nuevo">+ Nuevo registro</button>' +
+      '<button type="button" class="btn-ghost eye-toggle" data-act="privacidad">' + (state.privacy ? "Mostrar montos" : "Ocultar montos") + "</button></div></header>" +
       '<div class="home-grid">' +
       '<section class="product-panel">' +
       '<div class="panel-top"><span>Tu número de hoy</span><span>Ejemplo</span></div>' +
       readout("Disponible", 1203, "Ya restando lo que se ve. Abajo está lo que ya tiene fecha.") +
-      '<div class="peek-track" title="Lo que ya viene pasa el número de hoy"><i style="--w:89%"></i></div>' +
+      '<div class="peek-track" title="Lo que ya viene pasa el número de hoy"><i style="--w:' + Math.max(8, Math.min(100, Math.round(1203 / Math.max(viene(), 1) * 100))) + '%"></i></div>' +
       '<div class="leak-list">' +
       '<button type="button" class="leak-row" data-go="gastos"><span class="leak-pct">16%</span><span><strong>Cafés y Oxxo</strong><em>$990 y $540. Más que el transporte.</em></span><span class="num">$1,530</span></button>' +
       '<button type="button" class="leak-row" data-go="impulsivas"><span class="leak-pct">9%</span><span><strong>Compras no planeadas</strong><em>42% más que en octubre.</em></span><span class="num">$850</span></button>' +
       '<button type="button" class="leak-row" data-go="suscripciones"><span class="leak-pct">' + (fugaSubs() ? "7%" : "—") + '</span><span><strong>Spotify y gimnasio</strong><em>' + (fugaSubs() ? mxn(fugaSubs()) + " marcados como casi sin uso." : "Los dejaste como servicios que sí usas.") + "</em></span><span class=\"num\">" + mxn(fugaSubs()) + "</span></button>" +
-      '<button type="button" class="leak-row" data-go="futuro"><span class="leak-pct">14d</span><span><strong>Ya viene</strong><em>Spotify, gimnasio, evento y material.</em></span><span class="num">$1,348</span></button>' +
+      '<button type="button" class="leak-row" data-go="futuro"><span class="leak-pct">14d</span><span><strong>Ya viene</strong><em>Spotify, gimnasio, evento y material.</em></span><span class="num">' + mxn(viene()) + "</span></button>" +
       "</div></section>" +
       '<div class="home-side">' +
       '<section class="next-step"><p class="kicker">Tu siguiente paso</p><h2>Pausa Spotify</h2>' +
       "<p>Lleva 3 meses sin usarse. Son $299 cada mes, antes de mirar los otros avisos.</p>" +
       goBtn("suscripciones", "Revisarlo") + "</section>" +
-      '<section class="product-panel slim"><p class="kicker">Próximos cobros · 14 días</p><ol class="charge-list">' +
-      "<li><span>28 nov</span><strong>Spotify</strong><em class=\"tag\">Próximo</em><b class=\"num\">$299</b></li>" +
-      "<li><span>1 dic</span><strong>Gimnasio</strong><em class=\"tag\">Próximo</em><b class=\"num\">$399</b></li>" +
-      "<li><span>5 dic</span><strong>Evento</strong><em class=\"tag\">Próximo</em><b class=\"num\">$400</b></li>" +
-      "<li><span>8 dic</span><strong>Material</strong><em class=\"tag\">Próximo</em><b class=\"num\">$250</b></li>" +
-      "</ol></section>" +
+      '<section class="product-panel slim"><p class="kicker">Próximos cobros · 14 días</p>' +
+      '<div class="filters">' +
+      filterBtn("todos", "Todos") + filterBtn("proximos", "Próximos") + filterBtn("recurrentes", "Recurrentes") + filterBtn("pagados", "Pagados") +
+      "</div><ol class=\"charge-list\">" + chargeRows() + "</ol></section>" +
       '<section class="product-panel slim"><p class="kicker">Viaje fin de semestre</p>' +
       '<p class="panel-num num small">$600</p><p class="panel-why">De $3,000. Ya vas al 20%.</p>' +
       '<div class="meter"><span>Meta</span><i style="--w:20%"></i><b class="num">20%</b></div></section>' +
