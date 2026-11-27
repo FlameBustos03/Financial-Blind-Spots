@@ -95,8 +95,11 @@
 
   function field(name, label, type, opts) {
     opts = opts || {};
+    var eye = state.showPass
+      ? '<svg class="eye" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M3 3l18 18"/><path d="M10.6 10.6A3 3 0 0 0 12 15a3 3 0 0 0 2.4-1.2"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.5 0 10 7 10 7a18 18 0 0 1-3.2 4.2"/><path d="M6.1 6.1C3.8 7.8 2 12 2 12a18.4 18.4 0 0 0 4.2 5"/></svg>'
+      : '<svg class="eye" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
     var extra = opts.reveal
-      ? '<button type="button" data-reveal="1">' + (state.showPass ? "Ocultar" : "Mostrar") + "</button>"
+      ? '<button type="button" class="eye-btn" data-reveal="1" aria-label="' + (state.showPass ? "Ocultar" : "Mostrar") + '">' + eye + "</button>"
       : "";
     var autocomplete = opts.auto ? ' autocomplete="' + opts.auto + '"' : "";
     var value = state.draft[name] ? ' value="' + esc(state.draft[name]) + '"' : "";
@@ -234,10 +237,10 @@
       '<div class="band-copy"><p class="chapter-index">Futuro</p><h2>Hoy alcanza. En dos semanas, no.</h2>' +
       "<p>Los cuatro cobros ya están en el calendario. Sumados pasan lo que hoy parece libre. La idea es verlo antes de que el saldo quede en cero.</p></div>" +
       '<div class="product-panel slim"><ol class="charge-list">' +
-      "<li><span>28 nov</span><strong>Spotify</strong><b class=\"num\">$299</b></li>" +
-      "<li><span>1 dic</span><strong>Gimnasio</strong><b class=\"num\">$399</b></li>" +
-      "<li><span>5 dic</span><strong>Evento</strong><b class=\"num\">$400</b></li>" +
-      "<li><span>8 dic</span><strong>Material</strong><b class=\"num\">$250</b></li>" +
+      "<li><span>28 nov</span><strong>Spotify</strong><em class=\"tag\">Próximo</em><b class=\"num\">$299</b></li>" +
+      "<li><span>1 dic</span><strong>Gimnasio</strong><em class=\"tag\">Próximo</em><b class=\"num\">$399</b></li>" +
+      "<li><span>5 dic</span><strong>Evento</strong><em class=\"tag\">Próximo</em><b class=\"num\">$400</b></li>" +
+      "<li><span>8 dic</span><strong>Material</strong><em class=\"tag\">Próximo</em><b class=\"num\">$250</b></li>" +
       "<li class=\"charge-sum\"><span>14 días</span><strong>Ya viene</strong><b class=\"num\">$1,348</b></li>" +
       "</ol></div></section>" +
 
@@ -304,6 +307,7 @@
       '<a href="#camino" data-jump="camino">El camino</a>' +
       '<a href="#ysi" data-jump="ysi">¿Y si…?</a>' +
       '<a href="#faq" data-jump="faq">Preguntas</a>' +
+      '<a class="nav-cta" href="#ejemplo" data-jump="ejemplo">Ver ejemplo</a>' +
       "</div></nav>" +
       '<div class="login-hero">' +
       '<span class="pig-live"><img class="login-mark" src="img/logo-fbs.jpg" alt="Logotipo de Financial Blind Spots, una alcancía en naranja"><i class="pig-coin" aria-hidden="true"></i></span>' +
@@ -311,6 +315,11 @@
       "<h1>Financial Blind Spots</h1>" +
       '<p class="login-lead">El número de <em>hoy</em> no dice lo que ya viene.</p>' +
       '<p class="login-deck">Tú anotas lo que entra y lo que sale. Aquí se junta lo que, compra por compra, no se nota.</p>' +
+      '<div class="peek" aria-label="Mes de ejemplo">' +
+      '<div><span>Hoy</span><b class="num">$1,203</b></div>' +
+      '<div><span>Ya viene</span><b class="num peek-warn">$1,348</b></div>' +
+      '<div class="peek-track" title="Lo que ya viene pasa el número de hoy"><i style="--w:89%"></i></div>' +
+      "</div>" +
       '<p class="motto">PIENSA MEJOR. GASTA INTELIGENTE.</p>' +
       '<a class="login-cue" href="#producto" data-jump="producto">Conoce cómo funciona <span aria-hidden="true">→</span></a></div>' +
       '<div class="login-panel"><div class="login-card">' +
@@ -319,6 +328,7 @@
       '<button type="button" data-auth="cuenta" class="' + cuentaOn + '">Crear cuenta</button></div>' +
       loginForm() +
       '<p class="login-note">Esto es un prototipo, no una app terminada. Cualquier correo y contraseña de ejemplo te dejan entrar. Nada de lo que escribas se guarda.</p>' +
+      '<p class="trust"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg> Sin conectar el banco</p>' +
       '</div></div>' +
       '<ul class="login-proofs">' +
       "<li><strong>Tú registras</strong><span>Nadie entra a tu banco.</span></li>" +
@@ -372,6 +382,7 @@
       var accept = document.querySelector("[data-cookie='aceptar']");
       if (accept) accept.focus();
     }
+    markNav();
   }
 
   function render(scroll) {
@@ -556,6 +567,23 @@
     }
     go(target.getAttribute("data-go"));
   });
+
+  function markNav() {
+    var nav = document.querySelector(".login-nav");
+    if (nav) nav.classList.toggle("is-scrolled", window.scrollY > 6);
+    var links = document.querySelectorAll(".hero-links a[data-jump]");
+    var current = "";
+    for (var i = 0; i < links.length; i++) {
+      var id = links[i].getAttribute("data-jump");
+      var el = document.getElementById(id);
+      if (!el || id === "ejemplo") continue;
+      if (el.getBoundingClientRect().top < 150) current = id;
+    }
+    for (var j = 0; j < links.length; j++) {
+      links[j].classList.toggle("is-on", links[j].getAttribute("data-jump") === current);
+    }
+  }
+  window.addEventListener("scroll", markNav, { passive: true });
 
   var start = (location.hash || "#login").slice(1);
   if (!state.entered) start = "login";

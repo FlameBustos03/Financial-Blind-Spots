@@ -41,6 +41,7 @@ window.FBSPages = function (state, api) {
       '<section class="product-panel">' +
       '<div class="panel-top"><span>Tu número de hoy</span><span>Ejemplo</span></div>' +
       readout("Disponible", 1203, "Ya restando lo que se ve. Abajo está lo que ya tiene fecha.") +
+      '<div class="peek-track" title="Lo que ya viene pasa el número de hoy"><i style="--w:89%"></i></div>' +
       '<div class="leak-list">' +
       '<button type="button" class="leak-row" data-go="gastos"><span class="leak-pct">16%</span><span><strong>Cafés y Oxxo</strong><em>$990 y $540. Más que el transporte.</em></span><span class="num">$1,530</span></button>' +
       '<button type="button" class="leak-row" data-go="impulsivas"><span class="leak-pct">9%</span><span><strong>Compras no planeadas</strong><em>42% más que en octubre.</em></span><span class="num">$850</span></button>' +
@@ -52,10 +53,10 @@ window.FBSPages = function (state, api) {
       "<p>Lleva 3 meses sin usarse. Son $299 cada mes, antes de mirar los otros avisos.</p>" +
       goBtn("suscripciones", "Revisarlo") + "</section>" +
       '<section class="product-panel slim"><p class="kicker">Próximos cobros · 14 días</p><ol class="charge-list">' +
-      "<li><span>28 nov</span><strong>Spotify</strong><b class=\"num\">$299</b></li>" +
-      "<li><span>1 dic</span><strong>Gimnasio</strong><b class=\"num\">$399</b></li>" +
-      "<li><span>5 dic</span><strong>Evento</strong><b class=\"num\">$400</b></li>" +
-      "<li><span>8 dic</span><strong>Material</strong><b class=\"num\">$250</b></li>" +
+      "<li><span>28 nov</span><strong>Spotify</strong><em class=\"tag\">Próximo</em><b class=\"num\">$299</b></li>" +
+      "<li><span>1 dic</span><strong>Gimnasio</strong><em class=\"tag\">Próximo</em><b class=\"num\">$399</b></li>" +
+      "<li><span>5 dic</span><strong>Evento</strong><em class=\"tag\">Próximo</em><b class=\"num\">$400</b></li>" +
+      "<li><span>8 dic</span><strong>Material</strong><em class=\"tag\">Próximo</em><b class=\"num\">$250</b></li>" +
       "</ol></section>" +
       '<section class="product-panel slim"><p class="kicker">Viaje fin de semestre</p>' +
       '<p class="panel-num num small">$600</p><p class="panel-why">De $3,000. Ya vas al 20%.</p>' +
