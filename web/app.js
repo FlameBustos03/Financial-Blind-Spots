@@ -20,7 +20,8 @@
     showPass: false,
     draft: {},
     cookies: false,
-    cookieNote: ""
+    cookieNote: "",
+    tema: ""
   };
   try { state.cookies = sessionStorage.getItem("fbs-cookies") === "1"; } catch (err) { state.cookies = false; }
   try { state.entered = sessionStorage.getItem("fbs-in") === "1"; } catch (err2) { state.entered = false; }
@@ -99,9 +100,10 @@
       : "";
     var autocomplete = opts.auto ? ' autocomplete="' + opts.auto + '"' : "";
     var value = state.draft[name] ? ' value="' + esc(state.draft[name]) + '"' : "";
+    var placeholder = opts.placeholder ? ' placeholder="' + esc(opts.placeholder) + '"' : "";
     return '<label class="field"><span>' + esc(label) + '</span>' +
       (opts.reveal ? '<div class="pass">' : "") +
-      '<input name="' + name + '" type="' + type + '"' + autocomplete + value + (opts.required ? " required" : "") + ">" +
+      '<input name="' + name + '" type="' + type + '"' + autocomplete + placeholder + value + (opts.required ? " required" : "") + ">" +
       extra + (opts.reveal ? "</div>" : "") + "</label>";
   }
 
@@ -111,7 +113,7 @@
     if (state.auth === "recuperar") {
       return '<h2>Recuperar contraseña</h2><p class="login-help">Escribe el correo de tu cuenta y te dejamos un enlace para elegir una nueva contraseña.</p>' +
         '<form data-auth-form="recuperar">' + error +
-        field("email", "Correo", "email", { auto: "email", required: true }) +
+        field("email", "Correo", "email", { auto: "email", required: true, placeholder: "tu@correo.com" }) +
         '<button type="submit" class="btn">Enviar enlace</button></form>' +
         '<button type="button" class="btn-ghost" data-auth="entrar">Volver a iniciar sesión</button>';
     }
@@ -122,16 +124,16 @@
     if (state.auth === "cuenta") {
       return '<h2>Crear cuenta</h2><p class="login-help">Registra tu correo para entrar al recorrido. En esta primera versión no se guarda nada.</p>' +
         '<form data-auth-form="cuenta">' + error +
-        field("nombre", "Nombre", "text", { auto: "name", required: true }) +
-        field("email", "Correo", "email", { auto: "email", required: true }) +
-        field("password", "Contraseña", passType, { auto: "new-password", required: true, reveal: true }) +
-        field("password2", "Confirmar contraseña", passType, { auto: "new-password", required: true }) +
+        field("nombre", "Nombre", "text", { auto: "name", required: true, placeholder: "Tu nombre" }) +
+        field("email", "Correo", "email", { auto: "email", required: true, placeholder: "tu@correo.com" }) +
+        field("password", "Contraseña", passType, { auto: "new-password", required: true, reveal: true, placeholder: "4 caracteres o más" }) +
+        field("password2", "Confirmar contraseña", passType, { auto: "new-password", required: true, placeholder: "Otra vez" }) +
         '<button type="submit" class="btn">Crear cuenta</button></form>';
     }
-    return '<h2>Iniciar sesión</h2><p class="login-help">Entra con tu correo o usuario para ver tus puntos ciegos.</p>' +
+    return '<h2>Iniciar sesión</h2><p class="login-help">Entra para ver el mes de ejemplo.</p>' +
       '<form data-auth-form="entrar">' + error +
-      field("email", "Correo o usuario", "text", { auto: "username", required: true }) +
-      field("password", "Contraseña", passType, { auto: "current-password", required: true, reveal: true }) +
+      field("email", "Correo o usuario", "text", { auto: "username", required: true, placeholder: "tu@correo.com" }) +
+      field("password", "Contraseña", passType, { auto: "current-password", required: true, reveal: true, placeholder: "4 caracteres o más" }) +
       '<div class="login-row"><label class="check"><input type="checkbox" name="recordar"> Recordarme</label>' +
       '<button type="button" class="text-link" data-auth="recuperar">Olvidé mi contraseña</button></div>' +
       '<button type="submit" class="btn">Entrar</button></form>';
@@ -141,41 +143,119 @@
     return '<div class="login-panel"><div class="info-card">' + inner + "</div></div>";
   }
 
-  function dossier() {
-    return '<section class="chapter" id="idea">' +
-      '<p class="chapter-index">01 — La idea</p>' +
-      '<div class="hero-stage"><div class="login-hero"><h2>Organizarse con más claridad.</h2></div>' +
-      infoCard('<img class="plate" src="assets/mesa-claridad.jpg" alt="Cuaderno charcoal, clip dorado y un listón naranja sobre papel pastel">' +
-      "<p>Financial Blind Spots es un proyecto para ayudar a las personas a organizarse mejor de forma financiera.</p>" +
-      "<p>No es otra herramienta para anotar ingresos y gastos. Busca patrones de consumo, fugas de dinero y hábitos que suelen pasar desapercibidos.</p>") +
-      "</div></section>" +
-      '<section class="chapter" id="promesa">' +
-      '<p class="chapter-index">02 — La promesa</p>' +
-      '<div class="hero-stage"><div class="login-hero"><h2>Detecta fugas de dinero.</h2>' +
-      '<p class="hero-lead">Entiende tus hábitos. Planifica tu futuro.</p></div>' +
-      infoCard("<p><strong>Detecta fugas de dinero.</strong> Lo que parece poco, compra por compra, se vuelve visible cuando se junta.</p>" +
-      "<p><strong>Entiende tus hábitos.</strong> Muestra cómo se mueve tu forma de gastar, no solo el saldo de hoy.</p>" +
-      "<p><strong>Planifica tu futuro.</strong> Anticipa lo que ya viene, para decidir antes de que el dinero se acabe.</p>") +
-      "</div>" +
-      '<ul class="hero-traits"><li>Detecta fugas de dinero</li><li>Entiende tus hábitos</li><li>Planifica tu futuro</li></ul></section>' +
-      '<section class="chapter" id="metodo">' +
-      '<p class="chapter-index">03 — Cómo funciona</p>' +
-      '<div class="hero-stage"><div class="login-hero"><h2>Cómo funciona</h2></div>' +
-      infoCard("<p>Registras ingresos, gastos, suscripciones y compromisos.</p>" +
-      "<p>El análisis encuentra repeticiones e impacto acumulado que al ver cada compra por separado casi no se nota.</p>" +
-      "<p>Tú recibes información para decidir con más claridad, no solo un reporte de saldos.</p>") +
-      "</div></section>" +
-      '<section class="chapter" id="version">' +
-      '<p class="chapter-index">04 — Esta versión</p>' +
-      '<div class="hero-stage"><div class="login-hero"><h2>Tú registras. Nadie entra a tu banco.</h2>' +
-      '<p class="motto">PIENSA MEJOR. GASTA INTELIGENTE.</p></div>' +
-      infoCard('<img class="plate" src="assets/pausa-cafe.jpg" alt="Taza charcoal y una hoja en blanco, con una línea de luz dorada">' +
-      "<p>En esta primera versión tú registras la información de forma voluntaria. No pedimos contraseñas ni acceso a tu banco.</p>") +
-      "</div></section>";
+  var TEMAS = {
+    fugas: ["Puntos ciegos", "Son gastos que casi no ves: el café, la tienda, lo que pagas y no usas. Solos parecen poco. Juntos ya pesan."],
+    habitos: ["Hábitos", "No solo importa cuánto sale. También si se repite, y si al ganar más el ahorro no sube."],
+    futuro: ["Futuro", "Miramos los cobros que ya vienen, para avisarte antes de que el saldo quede en cero."],
+    ahorro: ["Ahorro", "Te muestra qué pasaría si pausas lo que no usas o bajas un gasto que se repite."],
+    suscripciones: ["Suscripciones", "Revisas cuáles sigues usando y cuáles puedes pausar. Tú lo decides."],
+    compras: ["Compras", "Las compras de antojo se juntan. Aquí ves cuándo aparecen y qué las detona."],
+    deteccion: ["Detección", "Juntamos lo que, compra por compra, no se nota."],
+    prediccion: ["Predicción", "Anticipamos los cobros de las próximas dos semanas."],
+    idea: ["La idea", "Financial Blind Spots ayuda a ver el dinero que se escapa, sin conectar el banco."],
+    ejemplo: ["El ejemplo", "Valeria es un caso de muestra. Sus números no son reales y sirven para recorrer la idea."],
+    guia: ["Guía", "Primero aceptas las cookies, luego entras, y un aviso te cuenta cómo está armada la página."],
+    guarda: ["Qué se guarda", "Nada de lo que escribes. Ni el correo ni la contraseña ni los números."],
+    banco: ["El banco", "No pedimos acceso al banco ni contraseñas. Tú anotas lo que quieres."],
+    autor: ["El autor", "Hecho por Julian Bustos. Es un prototipo, no la aplicación terminada."],
+    funciona: ["Cómo funciona", "Tú anotas lo que entra y lo que sale. Nosotros juntamos lo que no se nota. Tú decides."],
+    registro: ["Registro", "En esta versión los datos los capturas tú, a mano."],
+    entrar: ["Entrar", "Con cualquier correo y una contraseña de ejemplo entras a ver el recorrido de Valeria."],
+    bienvenida: ["Bienvenida", "Después de entrar verás el mes de ejemplo y podrás pasar de una sección a otra."],
+    inicio: ["Inicio", "Ahí está el número del mes y los avisos de lo que se está escapando."]
+  };
+
+  function leakRow(pct, name, amount, note) {
+    return '<div class="leak-row"><span class="leak-pct">' + esc(pct) + '</span><span><strong>' + esc(name) + '</strong><em>' + esc(note) + '</em></span><span class="num">' + esc(amount) + "</span></div>";
   }
 
-  function footLink(label, go) {
-    return '<li><button type="button" data-go="' + go + '">' + esc(label) + "</button></li>";
+  function dossier() {
+    return '<div class="story">' +
+      '<section class="story-hero" id="producto">' +
+      '<div class="story-copy"><p class="chapter-index">Lo que el saldo no dice</p>' +
+      "<h2>Deja de preguntarte en qué se te va el dinero.</h2>" +
+      "<p>Financial Blind Spots junta lo que, compra por compra, no se nota. Tú registras ingresos, gastos y compromisos. Nadie entra a tu banco.</p>" +
+      '<ul class="stat-row">' +
+      "<li><strong>$1,530</strong><span>Cafés y Oxxo. Casi 16% del ingreso.</span></li>" +
+      "<li><strong>$1,348</strong><span>Cobros con fecha en los próximos 14 días.</span></li>" +
+      "<li><strong>$698</strong><span>Spotify y gimnasio, casi sin usarse.</span></li>" +
+      "</ul></div>" +
+      '<aside class="product-panel" aria-label="Así se ve el mes de ejemplo">' +
+      '<div class="panel-top"><span>Valeria · Noviembre</span><span>Ejemplo</span></div>' +
+      '<p class="kicker">Hoy tiene</p><p class="panel-num num">$1,203</p>' +
+      "<p class=\"panel-why\">Pero ya vienen $1,348. Cada porcentaje es parte del ingreso de $9,800.</p>" +
+      '<div class="leak-list">' +
+      leakRow("16%", "Cafés y Oxxo", "$1,530", "Más que todo el transporte del mes.") +
+      leakRow("9%", "Compras no planeadas", "$850", "42% más que en octubre.") +
+      leakRow("7%", "Spotify y gimnasio", "$698", "Tú confirmas si de verdad los usas.") +
+      leakRow("7%", "Transporte", "$680", "El punto de comparación, no la fuga.") +
+      "</div></aside></section>" +
+
+      '<section class="path-block" id="camino">' +
+      '<div class="feat-intro"><p class="chapter-index">De dónde sales a dónde vas</p>' +
+      "<h2>Tres marcas. El mismo mes.</h2>" +
+      "<p>Primero el número de hoy. Luego la meta que ya empezó. Al final, un solo paso. Cada cifra sale del mes de Valeria.</p></div>" +
+      '<ol class="path">' +
+      "<li><span>01</span><h3>El punto de partida</h3><p>Hoy hay $1,203. Ya vienen $1,348. El mes se ve justo, no holgado.</p></li>" +
+      "<li><span>02</span><h3>La meta ya empezó</h3><p>Viaje de fin de semestre: $600 de $3,000. Ya va al 20%.</p>" +
+      '<div class="meter"><span>Viaje</span><i style="--w:20%"></i><b class="num">20%</b></div></li>' +
+      "<li><span>03</span><h3>El siguiente paso</h3><p>Pausar Spotify son $299 al mes. Lleva tres meses sin usarse. Tú decides.</p></li>" +
+      "</ol></section>" +
+
+      '<section class="whatif" id="ysi">' +
+      '<div class="feat-intro"><p class="chapter-index">Si cambias una cosa</p>' +
+      "<h2>¿Y si…?</h2>" +
+      "<p>No es un consejo ni se guarda. Es la cuenta del mismo mes, con un cambio a la vez.</p></div>" +
+      '<div class="whatif-grid">' +
+      '<article class="feat-card"><p>Cafés</p><h3>A la mitad</h3><p class="panel-num num small">+$765</p><p>Este mes. En seis meses, $4,590.</p></article>' +
+      '<article class="feat-card"><p>Spotify</p><h3>Pausarlo</h3><p class="panel-num num small">+$299</p><p>Tres meses sin abrirse.</p></article>' +
+      '<article class="feat-card"><p>Gimnasio</p><h3>Pausarlo</h3><p class="panel-num num small">+$399</p><p>Dos visitas este mes.</p></article>' +
+      "</div></section>" +
+
+      '<section class="band" id="fugas">' +
+      '<div class="band-copy"><p class="chapter-index">Fugas</p><h2>Lo barato, junto, ya no es barato.</h2>' +
+      "<p>Bajar los cafés a la mitad liberaría $765 este mes. En seis meses, $4,590. No hace falta conectar nada: hace falta ver el total.</p></div>" +
+      '<div class="product-panel slim">' +
+      '<div class="meter"><span>Cafés</span><i style="--w:100%"></i><b class="num">$990</b></div>' +
+      '<div class="meter"><span>Transporte</span><i style="--w:69%"></i><b class="num">$680</b></div>' +
+      '<div class="meter"><span>Oxxo</span><i style="--w:55%"></i><b class="num">$540</b></div>' +
+      "</div></section>" +
+
+      '<section class="band flip" id="habitos">' +
+      '<div class="band-copy"><p class="chapter-index">Hábitos</p><h2>El ingreso subió. El ahorro no.</h2>' +
+      "<p>En octubre empezó a trabajar los fines de semana. Entraron $3,300 más, y también crecieron el delivery y las salidas. Esa es la señal.</p></div>" +
+      '<div class="product-panel slim">' +
+      '<div class="meter"><span>Septiembre</span><i style="--w:100%"></i><b class="num">$1,600</b></div>' +
+      '<div class="meter"><span>Octubre</span><i style="--w:88%"></i><b class="num">$1,400</b></div>' +
+      '<div class="meter"><span>Noviembre</span><i style="--w:75%"></i><b class="num">$1,203</b></div>' +
+      "</div></section>" +
+
+      '<section class="band" id="futuro">' +
+      '<div class="band-copy"><p class="chapter-index">Futuro</p><h2>Hoy alcanza. En dos semanas, no.</h2>' +
+      "<p>Los cuatro cobros ya están en el calendario. Sumados pasan lo que hoy parece libre. La idea es verlo antes de que el saldo quede en cero.</p></div>" +
+      '<div class="product-panel slim"><ol class="charge-list">' +
+      "<li><span>28 nov</span><strong>Spotify</strong><b class=\"num\">$299</b></li>" +
+      "<li><span>1 dic</span><strong>Gimnasio</strong><b class=\"num\">$399</b></li>" +
+      "<li><span>5 dic</span><strong>Evento</strong><b class=\"num\">$400</b></li>" +
+      "<li><span>8 dic</span><strong>Material</strong><b class=\"num\">$250</b></li>" +
+      "<li class=\"charge-sum\"><span>14 días</span><strong>Ya viene</strong><b class=\"num\">$1,348</b></li>" +
+      "</ol></div></section>" +
+
+      '<section class="case-strip" id="ejemplo">' +
+      "<p class=\"chapter-index\">El mismo mes, cuadrado</p>" +
+      "<h2>Valeria, noviembre. Un ejemplo, no una reseña.</h2>" +
+      '<ul>' +
+      "<li><span>Ingresos</span><strong class=\"num\">$9,800</strong></li>" +
+      "<li><span>Gastos</span><strong class=\"num\">$8,597</strong></li>" +
+      "<li><span>Disponible</span><strong class=\"num\">$1,203</strong></li>" +
+      "<li><span>Ya viene</span><strong class=\"num\">$1,348</strong></li>" +
+      "</ul>" +
+      "<p>Arriba está la puerta. Con un correo y una contraseña de ejemplo entras a recorrer este mes. Nada de lo que escribas se guarda.</p>" +
+      "</section></div>";
+  }
+
+  function footLink(label, id) {
+    return '<li><button type="button" data-tema="' + id + '">' + esc(label) + "</button></li>";
   }
   function footGroup(title, links) {
     return '<div class="foot-group"><p>' + esc(title) + "</p><ul>" + links + "</ul></div>";
@@ -183,43 +263,68 @@
 
   function footer() {
     return '<footer class="site-footer" id="faq"><div class="footer-top"><div class="footer-brand">' +
-      '<img src="img/logo-fbs.jpg" alt="Logotipo de Financial Blind Spots">' +
+      '<span class="pig-live pig-live-sm"><img src="img/logo-fbs.jpg" alt="Logotipo de Financial Blind Spots"><i class="pig-coin" aria-hidden="true"></i></span>' +
       "<strong>Financial Blind Spots</strong>" +
       "<p>Hecho por Julian Bustos</p></div>" +
       '<div class="footer-cols">' +
       '<div class="foot-stack">' +
-      footGroup("Productos", footLink("Puntos ciegos", "gastos") + footLink("Hábitos", "habitos") + footLink("Futuro", "futuro") + footLink("Ahorro", "oportunidad")) +
-      footGroup("Extensions", footLink("Suscripciones", "suscripciones") + footLink("Compras", "impulsivas")) +
-      footGroup("Models", footLink("Detección", "gastos") + footLink("Predicción", "futuro")) +
+      footGroup("Productos", footLink("Puntos ciegos", "fugas") + footLink("Hábitos", "habitos") + footLink("Futuro", "futuro") + footLink("Ahorro", "ahorro")) +
+      footGroup("Extensions", footLink("Suscripciones", "suscripciones") + footLink("Compras", "compras")) +
+      footGroup("Models", footLink("Detección", "deteccion") + footLink("Predicción", "prediccion")) +
       "</div><div class=\"foot-stack\">" +
-      footGroup("Enterprise", footLink("La idea", "como") + footLink("El ejemplo", "registro")) +
-      footGroup("Programs", footLink("Guía", "guia") + footLink("Ejemplo", "registro")) +
-      footGroup("Preguntas frecuentes", '<li><a href="#faq">Qué se guarda</a></li><li><a href="#faq">El banco</a></li><li><a href="#faq">El autor</a></li>') +
+      footGroup("Enterprise", footLink("La idea", "idea") + footLink("El ejemplo", "ejemplo")) +
+      footGroup("Programs", footLink("Guía", "guia") + footLink("Ejemplo", "ejemplo")) +
+      footGroup("Preguntas frecuentes", footLink("Qué se guarda", "guarda") + footLink("El banco", "banco") + footLink("El autor", "autor")) +
       "</div><div class=\"foot-stack\">" +
-      footGroup("Developers", footLink("Cómo funciona", "como") + footLink("Registro", "registro")) +
-      footGroup("Help", footLink("Guía de inicio", "guia") + footLink("Entrar", "login")) +
+      footGroup("Developers", footLink("Cómo funciona", "funciona") + footLink("Registro", "registro")) +
+      footGroup("Help", footLink("Guía de inicio", "guia") + footLink("Entrar", "entrar")) +
       "</div><div class=\"foot-stack\">" +
-      footGroup("Company", footLink("Bienvenida", "guia") + footLink("Inicio", "inicio")) +
-      footGroup("Security", footLink("Sin el banco", "como") + footLink("Esta versión", "como")) +
+      footGroup("Company", footLink("Bienvenida", "bienvenida") + footLink("Inicio", "inicio")) +
+      footGroup("Security", footLink("Sin el banco", "banco") + footLink("Esta versión", "registro")) +
       "</div></div></div>" +
+      seguimiento() +
       '<div class="faq-inline"><p>¿Esto guarda lo que escribo? No. ¿Hay que conectar el banco? No. Es un prototipo, no la aplicación terminada.</p></div>' +
-      '<p class="footer-end"><span>Hecho por Julian Bustos</span><span>Español</span></p></footer>';
+      '<p class="footer-end"><span>Español</span></p></footer>';
+  }
+
+  function seguimiento() {
+    var tema = TEMAS[state.tema];
+    if (!tema) return '<section class="follow" id="seguimiento"><p class="chapter-index">Seguimiento</p><h2>Elige un enlace del pie.</h2><p>Preguntas frecuentes, Productos, Help y los demás abren aquí su explicación.</p></section>';
+    return '<section class="follow" id="seguimiento"><p class="chapter-index">Seguimiento</p><h2>' + esc(tema[0]) + "</h2><p>" + esc(tema[1]) + "</p></section>";
   }
 
   function loginShell() {
     var entrarOn = state.auth === "entrar" || state.auth === "recuperar" || state.auth === "aviso" ? " on" : "";
     var cuentaOn = state.auth === "cuenta" ? " on" : "";
-    return '<div class="entry"><section class="login"><div class="login-hero">' +
-      '<img class="login-mark" src="img/logo-fbs.jpg" alt="Logotipo de Financial Blind Spots, una alcancía en naranja">' +
+    return '<div class="entry"><section class="login" id="entrada">' +
+      '<nav class="login-nav" aria-label="Secciones de la página">' +
+      '<a class="hero-brand" href="#entrada" data-jump="entrada"><img src="img/logo-fbs.jpg" alt=""><strong>Financial Blind Spots</strong></a>' +
+      '<div class="hero-links">' +
+      '<a href="#producto" data-jump="producto">Cómo funciona</a>' +
+      '<a href="#camino" data-jump="camino">El camino</a>' +
+      '<a href="#ysi" data-jump="ysi">¿Y si…?</a>' +
+      '<a href="#faq" data-jump="faq">Preguntas</a>' +
+      "</div></nav>" +
+      '<div class="login-hero">' +
+      '<span class="pig-live"><img class="login-mark" src="img/logo-fbs.jpg" alt="Logotipo de Financial Blind Spots, una alcancía en naranja"><i class="pig-coin" aria-hidden="true"></i></span>' +
+      '<p class="login-pill">Sin conectar el banco</p>' +
       "<h1>Financial Blind Spots</h1>" +
-      '<p class="motto">PIENSA MEJOR. GASTA INTELIGENTE.</p></div>' +
+      '<p class="login-lead">El número de <em>hoy</em> no dice lo que ya viene.</p>' +
+      '<p class="login-deck">Tú anotas lo que entra y lo que sale. Aquí se junta lo que, compra por compra, no se nota.</p>' +
+      '<p class="motto">PIENSA MEJOR. GASTA INTELIGENTE.</p>' +
+      '<a class="login-cue" href="#producto" data-jump="producto">Conoce cómo funciona <span aria-hidden="true">→</span></a></div>' +
       '<div class="login-panel"><div class="login-card">' +
       '<div class="login-switch" role="tablist">' +
       '<button type="button" data-auth="entrar" class="' + entrarOn + '">Iniciar sesión</button>' +
       '<button type="button" data-auth="cuenta" class="' + cuentaOn + '">Crear cuenta</button></div>' +
       loginForm() +
       '<p class="login-note">Esto es un prototipo, no una app terminada. Cualquier correo y contraseña de ejemplo te dejan entrar. Nada de lo que escribas se guarda.</p>' +
-      '</div></div><p class="login-cue">Desliza</p></section>' + dossier() + footer() + "</div>";
+      '</div></div>' +
+      '<ul class="login-proofs">' +
+      "<li><strong>Tú registras</strong><span>Nadie entra a tu banco.</span></li>" +
+      "<li><strong>Un ejemplo</strong><span>El mes de Valeria ya está armado.</span></li>" +
+      "<li><strong>Un paso</strong><span>Pausar lo que no usas.</span></li>" +
+      "</ul></section>" + dossier() + footer() + "</div>";
   }
 
   function cookieWall() {
@@ -249,15 +354,24 @@
   function floats() {
     var html = "";
     if (!state.cookies) {
-      var note = state.cookieNote ? "<p>" + esc(state.cookieNote) + "</p>" : "<p>Esta visita solo recuerda que aceptaste. No guarda tu correo ni los números del ejemplo.</p>";
-      html += '<aside class="float-note" role="dialog" aria-label="Cookies"><p><strong>Cookies de esta sesión.</strong></p>' + note +
-        '<div class="cookie-actions"><button type="button" class="btn" data-cookie="aceptar">Aceptar</button>' +
-        '<button type="button" class="btn-ghost" data-cookie="rechazar">Ahora no</button></div></aside>';
+      html += '<div class="cookie-lock"><aside class="cookie-card" role="dialog" aria-modal="true" aria-labelledby="cookie-title">' +
+        '<p class="kicker">Cookies</p><h2 id="cookie-title">Aviso de esta sesión</h2>' +
+        "<p>Esta visita solo recuerda que aceptaste seguir. No guarda tu correo, tu contraseña ni los números del ejemplo.</p>" +
+        "<p>El aviso se queda hasta que aceptes.</p>" +
+        '<button type="button" class="btn" data-cookie="aceptar">Aceptar</button></aside></div>';
     } else if (state.entered && state.intro) {
       html += '<aside class="float-note" role="dialog" aria-label="Sobre la app"><p><strong>Sobre esta app.</strong> Vas a ver el ejemplo de Valeria. El menú de la izquierda cambia de sección. Nada de lo que toques se guarda.</p>' +
         '<button type="button" class="btn" data-intro="1">Entendido</button></aside>';
     }
     return html;
+  }
+
+  function lockCookies() {
+    document.body.classList.toggle("cookies-locked", !state.cookies);
+    if (!state.cookies) {
+      var accept = document.querySelector("[data-cookie='aceptar']");
+      if (accept) accept.focus();
+    }
   }
 
   function render(scroll) {
@@ -269,6 +383,7 @@
       document.title = "Bienvenida — Financial Blind Spots";
       root.innerHTML = guideShell() + floats();
       window.scrollTo(0, 0);
+      lockCookies();
       return;
     }
     if (!state.entered || state.screen === "login") {
@@ -277,6 +392,7 @@
       document.title = "Iniciar sesión — Financial Blind Spots";
       root.innerHTML = loginShell() + floats();
       window.scrollTo(0, scroll === false ? kept : 0);
+      lockCookies();
       return;
     }
     document.documentElement.className = "";
@@ -286,6 +402,7 @@
     document.body.className = app ? "is-app" : "is-gate";
     root.innerHTML = (app ? appShell(body) : gateShell(body)) + floats();
     if (scroll !== false) window.scrollTo(0, 0);
+    lockCookies();
   }
 
   function go(id) {
@@ -367,7 +484,33 @@
     submitAuth(form);
   });
 
+  document.addEventListener("keydown", function (e) {
+    if (state.cookies) return;
+    if (e.key === "Escape" || e.key === "Tab") {
+      e.preventDefault();
+      var accept = document.querySelector("[data-cookie='aceptar']");
+      if (accept) accept.focus();
+    }
+  });
+
   document.getElementById("app").addEventListener("click", function (e) {
+    var jump = e.target.closest("[data-jump]");
+    if (jump) {
+      var spot = document.getElementById(jump.getAttribute("data-jump"));
+      if (spot && spot.scrollIntoView) {
+        e.preventDefault();
+        spot.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      return;
+    }
+    var temaBtn = e.target.closest("[data-tema]");
+    if (temaBtn) {
+      state.tema = temaBtn.getAttribute("data-tema");
+      render(false);
+      var box = document.getElementById("seguimiento");
+      if (box && box.scrollIntoView) box.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
     var intro = e.target.closest("[data-intro]");
     if (intro) {
       state.intro = false;
@@ -383,9 +526,6 @@
         try { sessionStorage.setItem("fbs-cookies", "1"); } catch (err) {}
         if (!state.entered) state.screen = "login";
         render();
-      } else {
-        state.cookieNote = "Si aceptas, no te volvemos a mostrar este aviso en esta visita.";
-        render(false);
       }
       return;
     }
