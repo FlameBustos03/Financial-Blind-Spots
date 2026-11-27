@@ -7,10 +7,12 @@ window.FBSPages = function (state, api) {
   function shownMoves() {
     var f = state.filtro || "todos";
     return moves().filter(function (it) {
-      var pagado = !!(state.paid && state.paid[it.id]);
+      var pagado = !!it.pagado;
       if (f === "pagados") return pagado;
       if (f === "recurrentes") return it.tipo === "recurrente";
-      if (f === "proximos") return !pagado;
+      if (f === "ingresos") return it.tipo === "ingreso";
+      if (f === "proximos") return !pagado && it.tipo !== "ingreso";
+      if (state.q && it.nombre.toLowerCase().indexOf(String(state.q).toLowerCase()) === -1) return false;
       return true;
     });
   }
@@ -21,11 +23,61 @@ window.FBSPages = function (state, api) {
     var list = shownMoves();
     if (!list.length) return '<li class="empty">Nada en este filtro.</li>';
     return list.map(function (it) {
-      var pagado = !!(state.paid && state.paid[it.id]);
-      var tag = pagado ? "Pagado" : (it.tipo === "recurrente" ? "Recurrente" : "Próximo");
-      var action = pagado ? "" : '<button type="button" class="text-link" data-paid="' + esc(it.id) + '">Marcar pagado</button>';
-      return '<li><span>' + esc(it.fecha) + "</span><strong>" + esc(it.nombre) + '</strong><em class="tag">' + tag + "</em>" + action + '<b class="num">' + mxn(it.monto) + "</b></li>";
+      var pagado = !!it.pagado;
+      var tag = pagado ? "Pagado" : (it.tipo === "ingreso" ? "Ingreso" : it.tipo === "recurrente" ? "Recurrente" : "Próximo");
+      var action = pagado || it.tipo === "ingreso" ? "" : '<button type="button" class="text-link" data-paid="' + esc(it.id) + '">Marcar pagado</button>';
+      var tools = '<button type="button" class="text-link" data-act="editar" data-id="' + esc(it.id) + '">Editar</button>' +
+        '<button type="button" class="text-link" data-act="posponer" data-id="' + esc(it.id) + '">+7 días</button>' +
+        '<button type="button" class="text-link" data-act="borrar" data-id="' + esc(it.id) + '">Eliminar</button>';
+      return '<li><span>' + esc(it.fecha) + "</span><strong>" + esc(it.nombre) + '</strong><em class="tag">' + tag + "</em>" + action + tools + '<b class="num">' + (it.tipo === "ingreso" ? "+" : "") + mxn(it.monto) + "</b></li>";
     }).join("");
+  }
+  function commandHead() {
+    var S = window.FBSStore;
+    var snap = S.snapshot();
+    var line = S.timeline();
+    var h = S.get().horizon;
+    function hz(n) { return '<button type="button" class="chip' + (h === n ? " on" : "") + '" data-act="horizonte" data-n="' + n + '">' + n + " días</button>"; }
+    var saldoEdit = state.editingSaldo
+      ? '<form class="kpi" data-saldo="1"><span>Saldo hoy</span><input name="saldo-hoy" value="' + S.book().saldo + '"><button class="btn" type="submit">Guardar</button></form>'
+      : kpi("Saldo hoy", mxn(snap.saldo), "Toca para cambiarlo", "editar-saldo", "good");
+    var kpis = '<div class="kpi-row">' + saldoEdit +
+      kpi("Comprometido", mxn(snap.comprometido), "Cobros del horizonte", "", "warn") +
+      kpi("Disponible real", mxn(snap.disponible), snap.tone === "bad" ? "El saldo no alcanza" : "Después de lo que ya viene", "", snap.tone) +
+      kpi("Gasto seguro hoy", mxn(snap.safe), "Disponible ÷ " + snap.days + " días", "", snap.tone) +
+      "</div>";
+    var svg = chart(line);
+    var impact = line.impact ? '<p class="impact">Día de impacto: ' + line.impact.label + " (" + mxn(line.impact.saldo) + ")</p>" : '<p class="impact good">En este horizonte el saldo no cae bajo cero.</p>';
+    var ghosts = S.ghosts().map(function (g) {
+      return '<li><span>' + esc(g.nombre) + '</span><b class="num">' + mxn(g.mensual) + '/mes</b><button type="button" class="switch' + (g.activo ? " on" : "") + '" data-act="fantasma" data-id="' + g.id + '" aria-label="Activar ' + esc(g.nombre) + '"></button></li>';
+    }).join("") || "<li>Este perfil no tiene gastos anuales.</li>";
+    return '<header class="dash-head"><div><p class="kicker">' + esc(S.profileRole()) + " · " + esc(S.todayLabel) + '</p><h1>Hola, ' + esc(S.profileName()) + "</h1>" +
+      "<p class=\"lede\">Hoy tienes " + mxn(snap.saldo) + ", pero ya vienen " + mxn(snap.comprometido) + ". Esto es lo que ese número no dice.</p></div>" +
+      '<div class="dash-actions">' + hz(30) + hz(60) + hz(90) +
+      '<button type="button" class="btn-ghost" data-act="permitir">¿Me lo puedo permitir?</button>' +
+      '<button type="button" class="btn" data-act="nuevo">+ Nuevo registro</button>' +
+      '<button type="button" class="btn-ghost eye-toggle" data-act="privacidad">' + (state.privacy ? "Mostrar montos" : "Ocultar montos") + "</button>" +
+      '<button type="button" class="btn-ghost" data-act="csv">Exportar CSV</button></div></header>' +
+      kpis +
+      '<section class="product-panel runway"><p class="kicker">Línea de liquidez</p>' + svg + impact + "</section>" +
+      '<section class="product-panel"><p class="kicker">Gastos fantasma</p><ul class="ghost-list">' + ghosts + "</ul></section>";
+  }
+  function kpi(label, value, hint, act, tone) {
+    var click = act ? ' data-act="' + act + '"' : "";
+    return '<article class="kpi tone-' + tone + '"' + click + '><span>' + esc(label) + '</span><strong class="num">' + value + "</strong><em>" + esc(hint) + "</em></article>";
+  }
+  function chart(line) {
+    var pts = line.points;
+    if (!pts.length) return "";
+    var min = 0, max = 1;
+    pts.forEach(function (p) { min = Math.min(min, p.saldo); max = Math.max(max, p.saldo); });
+    var span = Math.max(1, max - min);
+    var d = pts.map(function (p, i) {
+      var x = (i / Math.max(1, pts.length - 1)) * 320;
+      var y = 90 - ((p.saldo - min) / span) * 80;
+      return (i ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1);
+    }).join(" ");
+    return '<svg class="runway-svg" viewBox="0 0 320 100" role="img" aria-label="Saldo proyectado"><path d="' + d + '" fill="none" stroke="#D95D1E" stroke-width="2.5"/></svg>';
   }
   function pages() {
     var s = {};
@@ -60,10 +112,7 @@ window.FBSPages = function (state, api) {
       "</div></div>";
 
     s.inicio =
-      '<div class="home"><header class="dash-head"><div><p class="kicker">Noviembre 2026</p><h1>Hola, Valeria</h1>' +
-      '<p class="lede">Hoy tienes $1,203, pero ya vienen ' + mxn(viene()) + ". Esto es lo que ese número no dice.</p></div>" +
-      '<div class="dash-actions"><button type="button" class="btn" data-act="nuevo">+ Nuevo registro</button>' +
-      '<button type="button" class="btn-ghost eye-toggle" data-act="privacidad">' + (state.privacy ? "Mostrar montos" : "Ocultar montos") + "</button></div></header>" +
+      '<div class="home">' + commandHead() +
       '<div class="home-grid">' +
       '<section class="product-panel">' +
       '<div class="panel-top"><span>Tu número de hoy</span><span>Ejemplo</span></div>' +
@@ -80,8 +129,8 @@ window.FBSPages = function (state, api) {
       "<p>Lleva 3 meses sin usarse. Son $299 cada mes, antes de mirar los otros avisos.</p>" +
       goBtn("suscripciones", "Revisarlo") + "</section>" +
       '<section class="product-panel slim"><p class="kicker">Próximos cobros · 14 días</p>' +
-      '<div class="filters">' +
-      filterBtn("todos", "Todos") + filterBtn("proximos", "Próximos") + filterBtn("recurrentes", "Recurrentes") + filterBtn("pagados", "Pagados") +
+      '<label class="field search-field"><span>Buscar</span><input name="buscar" value="' + esc(state.q || "") + '" placeholder="Nombre del cobro"></label><div class="filters">' +
+      filterBtn("todos", "Todos") + filterBtn("proximos", "Próximos") + filterBtn("recurrentes", "Recurrentes") + filterBtn("pagados", "Pagados") + filterBtn("ingresos", "Ingresos") +
       "</div><ol class=\"charge-list\">" + chargeRows() + "</ol></section>" +
       '<section class="product-panel slim"><p class="kicker">Viaje fin de semestre</p>' +
       '<p class="panel-num num small">$600</p><p class="panel-why">De $3,000. Ya vas al 20%.</p>' +

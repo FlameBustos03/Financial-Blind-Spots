@@ -70,25 +70,15 @@
     var n = state.userName || state.userEmail || "Valeria";
     return n.length > 22 ? n.slice(0, 20) + "…" : n;
   }
-  function baseMoves() {
-    return [
-      { id: "spotify", fecha: "28 nov", nombre: "Spotify", monto: 299, tipo: "recurrente" },
-      { id: "gym", fecha: "1 dic", nombre: "Gimnasio", monto: 399, tipo: "recurrente" },
-      { id: "evento", fecha: "5 dic", nombre: "Evento", monto: 400, tipo: "proximo" },
-      { id: "material", fecha: "8 dic", nombre: "Material", monto: 250, tipo: "proximo" }
-    ].concat(state.extras || []);
-  }
-  function vieneTotal() {
-    var n = 0;
-    baseMoves().forEach(function (it) { if (!state.paid[it.id]) n += Number(it.monto) || 0; });
-    return n;
-  }
+  function baseMoves() { return window.FBSStore.listRows(); }
+  function vieneTotal() { return window.FBSStore.snapshot().comprometido; }
   var toastTimer;
   function armToast() {
     if (!state.toast) return;
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () {
       state.toast = "";
+      state.undo = null;
       var node = document.querySelector(".toast");
       if (node) node.remove();
     }, 2800);
@@ -235,12 +225,68 @@
     return '<div class="leak-row"><span class="leak-pct">' + esc(pct) + '</span><span><strong>' + esc(name) + '</strong><em>' + esc(note) + '</em></span><span class="num">' + esc(amount) + "</span></div>";
   }
 
+  function stageBtn(id, num, title, text) {
+    var on = window.FBSStore.get().camino === id ? " on" : "";
+    return '<button type="button" class="feat-card stage-btn' + on + '" data-act="camino" data-etapa="' + id + '"><span>' + num + "</span><h3>" + title + "</h3><p>" + text + "</p></button>";
+  }
+  function stageView() {
+    var id = window.FBSStore.get().camino;
+    var snap = window.FBSStore.snapshot();
+    if (id === "mes") return "<p class=\"kicker\">Mes 1</p><h3>Adiós sorpresas</h3><p>Los cobros del horizonte suman <strong class=\"num\">" + mxn(snap.comprometido) + "</strong>. Ya no aparecen el día del cargo.</p>";
+    if (id === "trimestre") return "<p class=\"kicker\">Mes 3</p><h3>Control sin ansiedad</h3><p>Tu gasto seguro al día, con este perfil, es <strong class=\"num\">" + mxn(snap.safe) + "</strong>.</p>";
+    return "<p class=\"kicker\">Semana 1</p><h3>Claridad inmediata</h3><p>El índice de ceguera de este perfil es <strong class=\"num\">" + snap.ceguera + "%</strong>. El saldo de hoy es " + mxn(snap.saldo) + ".</p>";
+  }
+  function bankCompare() {
+    var on = window.FBSStore.get().banco;
+    var ill = window.FBSStore.illusion();
+    return '<div class="product-panel compare-card"><p class="kicker">Cómo funciona</p>' +
+      '<button type="button" class="btn' + (on ? "" : " btn-ghost") + '" data-act="banco">' + (on ? "Lo que ves aquí" : "Lo que dice tu banco") + "</button>" +
+      (on
+        ? "<ol class=\"stack\"><li>01. Registra en segundos.</li><li>02. Detecta puntos ciegos: " + mxn(ill.comprometido) + " ya comprometidos.</li><li>03. Gasto que sí puedes usar hoy: " + mxn(ill.disponible) + ".</li></ol>"
+        : "<p class=\"panel-num num\">" + mxn(ill.saldo) + "</p><p>El banco solo muestra este saldo. No dice lo que ya está prometido.</p>") +
+      "</div>";
+  }
+  function scenarioBlock() {
+    var cur = window.FBSStore.get().scenario;
+    var result = window.FBSStore.scenarioResult();
+    function b(id, label) {
+      return '<button type="button" class="sim-chip' + (cur === id ? " on" : "") + '" data-act="escenario" data-esc="' + id + '">' + label + "</button>";
+    }
+    return '<div class="product-panel stress"><p class="kicker">Estrés del mes</p><div class="sim-row">' +
+      b("ingreso", "¿Y si mi ingreso baja 20%?") +
+      b("msi", "¿Y si compro $6,000 a 6 meses?") +
+      b("emergencia", "¿Y si hay una emergencia de $4,000?") +
+      "</div><p class=\"panel-num num tone-" + result.tone + "\">" + mxn(result.disponible) + "</p><p>" + result.note + " Colchón: " + result.dias + " días.</p>" +
+      '<button type="button" class="btn" data-act="pilar" data-pilar="ejemplo">Probar esto con el mes de Valeria →</button></div>';
+  }
+  function faqBlock() {
+    var store = window.FBSStore.get();
+    var qs = [
+      ["banco", "¿Tengo que conectar el banco?", "No. Tú anotas lo que quieres. No pedimos usuario ni contraseña del banco."],
+      ["datos", "¿Dónde quedan mis números?", "En este navegador. No salen a un servidor. Puedes reiniciar el perfil cuando quieras."],
+      ["otro", "¿Por qué no es otro presupuesto?", "Porque el número de hoy esconde lo que ya viene. Aquí el disponible real resta esos cobros."]
+    ];
+    var list = qs.map(function (q) {
+      var open = store.faq === q[0];
+      return '<button type="button" class="faq-q" data-act="faq" data-faq="' + q[0] + '">' + q[1] + "</button>" +
+        (open ? "<p>" + q[2] + "</p>" : "");
+    }).join("");
+    var ceguera = store.calcSaldo > 0 ? Math.round((store.calcDebe / store.calcSaldo) * 100) : 0;
+    return '<div class="feat-intro"><p class="chapter-index">Preguntas</p><h2>Lo que suele preguntarse.</h2></div>' +
+      '<div class="faq-grid"><div class="product-panel">' + list + "</div>" +
+      '<form class="product-panel" data-ceguera="1"><p class="kicker">Tu índice, en 10 segundos</p>' +
+      '<label class="field"><span>¿Cuánto ves hoy?</span><input name="c-saldo" inputmode="numeric" value="' + store.calcSaldo + '"></label>' +
+      '<label class="field"><span>¿Cuánto estimas pagar en 30 días?</span><input name="c-debe" inputmode="numeric" value="' + store.calcDebe + '"></label>' +
+      '<button type="submit" class="btn">Calcular</button>' +
+      "<p>Índice de ceguera: <strong class=\"num\">" + ceguera + "%</strong></p></form></div>";
+  }
   function dossier() {
     return '<div class="story">' +
       '<section class="story-hero" id="producto">' +
       '<div class="story-copy"><p class="chapter-index">Lo que el saldo no dice</p>' +
       "<h2>Deja de preguntarte en qué se te va el dinero.</h2>" +
       "<p>Financial Blind Spots junta lo que, compra por compra, no se nota. Tú registras ingresos, gastos y compromisos. Nadie entra a tu banco.</p>" +
+      bankCompare() +
       '<ul class="stat-row">' +
       "<li><strong>$1,530</strong><span>Cafés y Oxxo. Casi 16% del ingreso.</span></li>" +
       "<li><strong>$1,348</strong><span>Cobros con fecha en los próximos 14 días.</span></li>" +
@@ -261,12 +307,10 @@
       '<div class="feat-intro"><p class="chapter-index">De dónde sales a dónde vas</p>' +
       "<h2>Tres marcas. El mismo mes.</h2>" +
       "<p>Primero el número de hoy. Luego la meta que ya empezó. Al final, un solo paso. Cada cifra sale del mes de Valeria.</p></div>" +
-      '<ol class="path">' +
-      "<li><span>01</span><h3>El punto de partida</h3><p>Hoy hay $1,203. Ya vienen $1,348. El mes se ve justo, no holgado.</p></li>" +
-      "<li><span>02</span><h3>La meta ya empezó</h3><p>Viaje de fin de semestre: $600 de $3,000. Ya va al 20%.</p>" +
-      '<div class="meter"><span>Viaje</span><i style="--w:20%"></i><b class="num">20%</b></div></li>' +
-      "<li><span>03</span><h3>El siguiente paso</h3><p>Pausar Spotify son $299 al mes. Lleva tres meses sin usarse. Tú decides.</p></li>" +
-      "</ol></section>" +
+      '<div class="path stages">' + stageBtn("semana", "01", "Semana 1", "Claridad inmediata") +
+      stageBtn("mes", "02", "Mes 1", "Adiós sorpresas") +
+      stageBtn("trimestre", "03", "Mes 3", "Control sin ansiedad") + "</div>" +
+      '<div class="product-panel stage-view">' + stageView() + "</div></section>" +
 
       '<section class="whatif" id="ysi">' +
       '<div class="feat-intro"><p class="chapter-index">Si cambias una cosa</p>' +
@@ -276,7 +320,7 @@
       '<article class="feat-card"><p>Cafés</p><h3>A la mitad</h3><p class="panel-num num small">+$765</p><p>Este mes. En seis meses, $4,590.</p></article>' +
       '<article class="feat-card"><p>Spotify</p><h3>Pausarlo</h3><p class="panel-num num small">+$299</p><p>Tres meses sin abrirse.</p></article>' +
       '<article class="feat-card"><p>Gimnasio</p><h3>Pausarlo</h3><p class="panel-num num small">+$399</p><p>Dos visitas este mes.</p></article>' +
-      "</div></section>" +
+      "</div>" + scenarioBlock() + "</section>" +
 
       '<section class="band" id="fugas">' +
       '<div class="band-copy"><p class="chapter-index">Fugas</p><h2>Lo barato, junto, ya no es barato.</h2>' +
@@ -328,7 +372,8 @@
   }
 
   function footer() {
-    return '<footer class="site-footer" id="faq"><div class="footer-top"><div class="footer-brand">' +
+    return '<section class="story faq-block" id="faq">' + faqBlock() + '</section><footer class="site-footer" id="pie"><div class="footer-top"><div class="footer-brand">' +
+      '<p class="footer-links"><button type="button" data-jump="producto">Cómo funciona</button><button type="button" data-jump="camino">El camino</button><button type="button" data-jump="ysi">¿Y si…?</button><button type="button" data-act="privacidad-info">Privacidad, en tu navegador</button><button type="button" data-act="demo">Probar a Valeria</button></p>' +
       '<span class="pig-live pig-live-sm"><img src="img/logo-fbs.jpg" alt="Logotipo de Financial Blind Spots"><i class="pig-coin" aria-hidden="true"></i></span>' +
       "<strong>Financial Blind Spots</strong>" +
       "<p>Hecho por Julian Bustos</p></div>" +
@@ -360,21 +405,33 @@
   }
 
   function peekWidget() {
-    var viene = 1348 + (state.simular ? 400 : 0);
-    var pct = Math.max(8, Math.min(100, Math.round((1203 / viene) * 100)));
-    return '<div class="peek" aria-label="Mes de ejemplo">' +
-      '<div><span>Hoy</span><b class="num">$1,203</b></div>' +
-      '<div><span>Ya viene</span><b class="num peek-warn">' + mxn(viene) + "</b></div>" +
-      '<div class="peek-track" title="Lo que ya viene pasa el número de hoy"><i style="--w:' + pct + '%"></i></div>' +
-      '<button type="button" class="sim-chip' + (state.simular ? " on" : "") + '" data-act="simular">' +
-      (state.simular ? "Quitar gasto imprevisto" : "+ Simular gasto imprevisto ($400)") + "</button></div>";
+    var view = window.FBSStore.illusion();
+    var ill = window.FBSStore.get().illusion;
+    var tone = view.tone === "bad" ? "¡Tu saldo hoy te está engañando!" : view.tone === "warn" ? "Te deja justo." : "Todavía hay aire.";
+    function chip(key, label) {
+      return '<button type="button" class="sim-chip' + (ill[key] ? " on" : "") + '" data-act="ilusion" data-key="' + key + '">' + label + "</button>";
+    }
+    return '<div class="peek" aria-label="Saldo espejismo">' +
+      '<div><span>Saldo hoy</span><b class="num">' + mxn(view.saldo) + "</b></div>" +
+      '<div><span>Ya comprometido</span><b class="num peek-warn">-' + mxn(view.comprometido) + "</b></div>" +
+      '<div><span>Disponible real</span><b class="num tone-' + view.tone + '">' + mxn(view.disponible) + "</b></div>" +
+      '<div class="peek-track"><i style="--w:' + Math.max(4, 100 - view.ceguera) + '%"></i></div>' +
+      '<p class="peek-index">Índice de ceguera ' + view.ceguera + '% · ' + tone + "</p>" +
+      '<div class="sim-row">' +
+      chip("seguro", "+ Seguro auto ($2,200)") +
+      chip("vuelo", "+ Vuelo / imprevisto ($1,800)") +
+      chip("anual", "+ Cobro anual olvidado ($950)") +
+      "</div></div>";
   }
 
   function menuHtml() {
     return '<div class="profile-menu" role="menu">' +
       '<button type="button" data-go="inicio">Ir a mi panel</button>' +
+      '<button type="button" data-act="perfil" data-perfil="valeria">Valeria · Freelancer</button>' +
+      '<button type="button" data-act="perfil" data-perfil="mateo">Mateo · Asalariado</button>' +
+      '<button type="button" data-act="perfil" data-perfil="limpio">Cuenta limpia</button>' +
       '<button type="button" data-act="privacidad"><span>Modo privacidad</span><i class="switch' + (state.privacy ? " on" : "") + '"></i></button>' +
-      '<button type="button" data-act="pedir-reset">Reiniciar datos de ejemplo</button>' +
+      '<button type="button" data-act="pedir-reset">Reiniciar datos del perfil</button>' +
       '<hr>' +
       '<button type="button" class="danger" data-act="salir"><span>Cerrar sesión</span></button>' +
       "</div>";
@@ -391,7 +448,7 @@
   }
 
   function navAccount() {
-    if (!state.entered) return '<a class="nav-cta" href="#ejemplo" data-jump="ejemplo">Ver ejemplo</a>';
+    if (!state.entered) return '<button type="button" class="nav-cta" data-act="demo">Ver ejemplo</button>';
     return profileBlock();
   }
 
@@ -427,17 +484,94 @@
     else render();
   }
 
+  function recordModal() {
+    var current = state.editing ? window.FBSStore.find(state.editing) : null;
+    var presets = {
+      renta: ["Renta", "6500", "Otro"],
+      seguro: ["Seguro anual", "1200", "Otro"],
+      msi: ["Tarjeta a meses", "900", "Tarjeta"],
+      freelance: ["Ingreso freelance", "4000", "Ingreso"],
+      suscripcion: ["Suscripción", "199", "Suscripciones"]
+    };
+    var preset = presets[state.plantilla] || [];
+    var nombre = current ? current.nombre : (preset[0] || "");
+    var monto = current ? current.monto : (preset[1] || "");
+    var fecha = current ? current.fecha : "2026-12-12";
+    var cat = current ? current.categoria : (preset[2] || "Otro");
+    function opt(label) { return '<option' + (cat === label ? " selected" : "") + ">" + label + "</option>"; }
+    return '<div class="modal-lock"><form class="cookie-card" data-record="1">' +
+      '<p class="kicker">' + (current ? "Editar" : "Nuevo registro") + "</p><h2>" + (current ? "Cambiar registro" : "Agregar al mes") + "</h2>" +
+      '<div class="sim-row">' +
+      '<button type="button" class="sim-chip" data-act="plantilla" data-plantilla="renta">Renta</button>' +
+      '<button type="button" class="sim-chip" data-act="plantilla" data-plantilla="seguro">Seguro anual</button>' +
+      '<button type="button" class="sim-chip" data-act="plantilla" data-plantilla="msi">Tarjeta / MSI</button>' +
+      '<button type="button" class="sim-chip" data-act="plantilla" data-plantilla="freelance">Ingreso freelance</button>' +
+      '<button type="button" class="sim-chip" data-act="plantilla" data-plantilla="suscripcion">Suscripción</button>' +
+      "</div>" +
+      '<label class="field"><span>Nombre</span><input name="reg-nombre" required value="' + esc(nombre) + '"></label>' +
+      '<label class="field"><span>Monto</span><input name="reg-monto" required inputmode="numeric" value="' + esc(monto) + '"></label>' +
+      '<label class="field"><span>Fecha</span><input name="reg-fecha" required type="date" value="' + esc(fecha) + '"></label>' +
+      '<label class="field"><span>Categoría</span><select name="reg-cat">' +
+      opt("Comida") + opt("Café") + opt("Transporte") + opt("Salidas") + opt("Suscripciones") + opt("Escuela") + opt("Tarjeta") + opt("Ingreso") + opt("Otro") +
+      "</select></label>" +
+      '<button type="submit" class="btn">Guardar</button>' +
+      '<button type="button" class="btn-ghost" data-act="cerrar-modal">Cancelar</button></form></div>';
+  }
+
+  function affordModal() {
+    var q = state.quote;
+    var verdict = "";
+    if (q) {
+      var snap = window.FBSStore.snapshot();
+      var mensual = q.meses > 1 ? Math.round(q.monto / q.meses) : q.monto;
+      var despues = snap.disponible - mensual;
+      var safe = Math.round(despues / snap.days);
+      var tone = despues < 0 ? "Rojo: provoca déficit" : despues < 800 ? "Ámbar: te deja justo" : "Verde: adelante";
+      verdict = '<div class="quote tone-' + (despues < 0 ? "bad" : despues < 800 ? "warn" : "good") + '">' +
+        "<p>" + esc(tone) + "</p><p>Disponible real: " + mxn(snap.disponible) + " → <strong class=\"num\">" + mxn(despues) + "</strong></p>" +
+        "<p>Gasto seguro al día: <strong class=\"num\">" + mxn(safe) + "</strong></p>" +
+        '<button type="button" class="btn" data-act="comprometer">Agregarlo a mis compromisos</button></div>';
+    }
+    return '<div class="modal-lock"><form class="cookie-card" data-afford="1">' +
+      '<p class="kicker">¿Me lo puedo permitir?</p><h2>Antes de comprarlo</h2>' +
+      '<label class="field"><span>Concepto</span><input name="aq-nombre" value="' + esc(q ? q.nombre : "") + '" placeholder="Tenis nuevos"></label>' +
+      '<label class="field"><span>Monto</span><input name="aq-monto" inputmode="numeric" value="' + (q ? q.monto : "") + '" placeholder="2400"></label>' +
+      '<label class="field"><span>Cómo se paga</span><select name="aq-meses"><option value="1">Pago único</option><option value="3">3 meses</option><option value="6">6 meses</option><option value="12">12 meses</option></select></label>' +
+      '<button type="submit" class="btn">Ver veredicto</button>' + verdict +
+      '<button type="button" class="btn-ghost" data-act="cerrar-afford">Cerrar</button></form></div>';
+  }
+
+  function paletteModal() {
+    var items = [
+      ["Cómo funciona", "producto"],
+      ["El camino", "camino"],
+      ["¿Y si…?", "ysi"],
+      ["Preguntas", "faq"]
+    ];
+    var jumps = '<button type="button" data-go="inicio">Ir al mes</button>' + items.map(function (item) {
+      return '<button type="button" data-act="ir" data-id="' + item[1] + '">' + item[0] + "</button>";
+    }).join("");
+    return '<div class="modal-lock"><div class="cookie-card palette" role="dialog">' +
+      '<p class="kicker">⌘K</p><h2>Ir o hacer</h2><div class="profile-menu static">' + jumps +
+      '<button type="button" data-act="permitir">¿Me lo puedo permitir?</button>' +
+      '<button type="button" data-act="nuevo">Registrar un gasto</button>' +
+      '<button type="button" data-act="privacidad">Modo privacidad</button>' +
+      '<button type="button" class="danger" data-act="salir">Cerrar sesión</button>' +
+      "</div></div></div>";
+  }
+
   function loginShell() {
     var entrarOn = state.auth === "entrar" || state.auth === "recuperar" || state.auth === "aviso" ? " on" : "";
     var cuentaOn = state.auth === "cuenta" ? " on" : "";
     return '<div class="entry"><section class="login" id="entrada">' +
       '<nav class="login-nav" aria-label="Secciones de la página">' +
-      '<a class="hero-brand" href="#entrada" data-jump="entrada"><img src="img/logo-fbs.jpg" alt=""><strong>Financial Blind Spots</strong></a>' +
+      '<a class="hero-brand" href="#entrada" data-act="casa"><img src="img/logo-fbs.jpg" alt=""><strong>Financial Blind Spots</strong></a>' +
       '<div class="hero-links">' +
       '<a href="#producto" data-jump="producto">Cómo funciona</a>' +
       '<a href="#camino" data-jump="camino">El camino</a>' +
       '<a href="#ysi" data-jump="ysi">¿Y si…?</a>' +
       '<a href="#faq" data-jump="faq">Preguntas</a>' +
+      '<button type="button" class="kbd" data-act="palette">⌘K</button>' +
       navAccount() +
       "</div></nav>" +
       '<div class="login-hero">' +
@@ -458,9 +592,9 @@
       '<p class="trust"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg> Sin conectar el banco</p>' +
       '</div></div>' +
       '<ul class="login-proofs">' +
-      "<li><strong>Tú registras</strong><span>Nadie entra a tu banco.</span></li>" +
-      "<li><strong>Un ejemplo</strong><span>El mes de Valeria ya está armado.</span></li>" +
-      "<li><strong>Un paso</strong><span>Pausar lo que no usas.</span></li>" +
+      '<li><button type="button" data-act="pilar" data-pilar="registras"><strong>Tú registras</strong><span>Nadie entra a tu banco.</span></button></li>' +
+      '<li><button type="button" data-act="pilar" data-pilar="ejemplo"><strong>Un ejemplo</strong><span>El mes de Valeria ya está armado.</span></button></li>' +
+      '<li><button type="button" data-act="pilar" data-pilar="paso"><strong>Un paso</strong><span>Pausar lo que no usas.</span></button></li>' +
       "</ul></section>" + dossier() + footer() + "</div>";
   }
 
@@ -500,17 +634,13 @@
       html += '<aside class="float-note" role="dialog" aria-label="Sobre la app"><p><strong>Sobre esta app.</strong> Vas a ver el ejemplo de Valeria. El menú de la izquierda cambia de sección. Nada de lo que toques se guarda.</p>' +
         '<button type="button" class="btn" data-intro="1">Entendido</button></aside>';
     }
-    if (state.modal) {
-      html += '<div class="modal-lock"><form class="cookie-card" data-record="1">' +
-        '<p class="kicker">Nuevo registro</p><h2>Agregar al mes</h2>' +
-        '<label class="field"><span>Nombre</span><input name="reg-nombre" required placeholder="Seguro, café, renta"></label>' +
-        '<label class="field"><span>Monto</span><input name="reg-monto" required inputmode="numeric" placeholder="400"></label>' +
-        '<label class="field"><span>Fecha</span><input name="reg-fecha" required placeholder="12 dic"></label>' +
-        '<label class="field"><span>Categoría</span><select name="reg-cat">' +
-        "<option>Comida</option><option>Café</option><option>Transporte</option><option>Salidas</option><option>Suscripciones</option><option>Escuela</option><option>Otro</option>" +
-        "</select></label>" +
-        '<button type="submit" class="btn">Guardar</button>' +
-        '<button type="button" class="btn-ghost" data-act="cerrar-modal">Cancelar</button></form></div>';
+    if (state.modal) html += recordModal();
+    if (state.afford) html += affordModal();
+    if (state.palette) html += paletteModal();
+    if (state.privacyInfo) {
+      html += '<div class="modal-lock"><div class="cookie-card" role="dialog"><p class="kicker">Privacidad</p><h2>100% en tu navegador</h2>' +
+        "<p>Financial Blind Spots no pide el usuario ni la contraseña del banco. Lo que anotas se queda en este navegador. Cerrar sesión olvida quién entró, no borra el ejemplo hasta que reinicies el perfil.</p>" +
+        '<button type="button" class="btn" data-act="privacidad-info">Entendido</button></div></div>';
     }
     if (state.askReset) {
       html += '<div class="modal-lock"><div class="cookie-card" role="dialog" aria-modal="true">' +
@@ -518,7 +648,8 @@
         '<button type="button" class="btn" data-act="reiniciar-si">Reiniciar</button>' +
         '<button type="button" class="btn-ghost" data-act="reiniciar-no">Cancelar</button></div></div>';
     }
-    if (state.toast) html += '<div class="toast" role="status">' + esc(state.toast) + "</div>";
+    if (state.toast) html += '<div class="toast" role="status"><span>' + esc(state.toast) + "</span>" +
+      (state.undo ? '<button type="button" data-act="deshacer">Deshacer</button>' : "") + "</div>";
     return html;
   }
 
@@ -634,6 +765,34 @@
   });
 
   document.getElementById("app").addEventListener("submit", function (e) {
+    var ceguera = e.target.closest("form[data-ceguera]");
+    if (ceguera) {
+      e.preventDefault();
+      window.FBSStore.setCalc(parseInt(ceguera.querySelector("[name=c-saldo]").value, 10) || 0, parseInt(ceguera.querySelector("[name=c-debe]").value, 10) || 0);
+      state.toast = "Índice actualizado";
+      render(false);
+      return;
+    }
+    var afford = e.target.closest("form[data-afford]");
+    if (afford) {
+      e.preventDefault();
+      state.quote = {
+        nombre: (afford.querySelector("[name=aq-nombre]").value || "Compra").trim(),
+        monto: parseInt(String(afford.querySelector("[name=aq-monto]").value || "").replace(/[^\d]/g, ""), 10) || 0,
+        meses: parseInt(afford.querySelector("[name=aq-meses]").value, 10) || 1
+      };
+      render(false);
+      return;
+    }
+    var saldoForm = e.target.closest("form[data-saldo]");
+    if (saldoForm) {
+      e.preventDefault();
+      window.FBSStore.setSaldo(saldoForm.querySelector("[name=saldo-hoy]").value);
+      state.editingSaldo = false;
+      state.toast = "Saldo actualizado";
+      render(false);
+      return;
+    }
     var record = e.target.closest("form[data-record]");
     if (record) {
       e.preventDefault();
@@ -642,10 +801,18 @@
       var fecha = (record.querySelector('[name="reg-fecha"]').value || "").trim();
       var cat = record.querySelector('[name="reg-cat"]').value;
       if (!nombre || !monto || !fecha) return;
-      state.extras.push({ id: "x" + Date.now(), fecha: fecha, nombre: nombre, monto: monto, tipo: cat === "Suscripciones" ? "recurrente" : "proximo", categoria: cat });
+      var tipo = cat === "Suscripciones" ? "recurrente" : cat === "Ingreso" ? "ingreso" : "proximo";
+      var fechaIso = /^\d{4}-\d{2}-\d{2}$/.test(fecha) ? fecha : "2026-12-12";
+      if (state.editing) {
+        window.FBSStore.updateMove(state.editing, { nombre: nombre, monto: monto, fecha: fechaIso, categoria: cat, tipo: tipo });
+        state.editing = null;
+        state.toast = "Registro actualizado";
+      } else {
+        window.FBSStore.addMove({ nombre: nombre, monto: monto, fecha: fechaIso, tipo: tipo, categoria: cat });
+        state.toast = "Registro agregado";
+      }
       state.modal = false;
-      state.toast = "Registro agregado";
-      saveData();
+      state.plantilla = "";
       render(false);
       return;
     }
@@ -656,11 +823,40 @@
   });
 
   document.addEventListener("keydown", function (e) {
-    if (state.cookies) return;
-    if (e.key === "Escape" || e.key === "Tab") {
+    if (!state.cookies) {
+      if (e.key === "Escape" || e.key === "Tab") {
+        e.preventDefault();
+        var accept = document.querySelector("[data-cookie='aceptar']");
+        if (accept) accept.focus();
+      }
+      return;
+    }
+    if ((e.metaKey || e.ctrlKey) && (e.key === "k" || e.key === "K")) {
       e.preventDefault();
-      var accept = document.querySelector("[data-cookie='aceptar']");
-      if (accept) accept.focus();
+      state.palette = !state.palette;
+      render(false);
+      return;
+    }
+    if (e.key === "Escape" && (state.palette || state.modal || state.afford || state.privacyInfo)) {
+      state.palette = false;
+      state.modal = false;
+      state.afford = false;
+      state.privacyInfo = false;
+      state.editing = null;
+      render(false);
+    }
+  });
+
+  document.getElementById("app").addEventListener("input", function (e) {
+    if (e.target && e.target.name === "buscar") {
+      state.q = e.target.value;
+      var caret = e.target.selectionStart;
+      render(false);
+      var again = document.querySelector("[name=buscar]");
+      if (again) {
+        again.focus();
+        if (again.setSelectionRange) again.setSelectionRange(caret, caret);
+      }
     }
   });
 
@@ -677,6 +873,128 @@
         render(false);
         return;
       }
+      if (kind === "ilusion") {
+        window.FBSStore.toggleIllusion(act.getAttribute("data-key"));
+        render(false);
+        return;
+      }
+      if (kind === "perfil") {
+        window.FBSStore.useProfile(act.getAttribute("data-perfil"));
+        state.menu = false;
+        state.toast = "Ahora ves el perfil de " + window.FBSStore.profileName();
+        render(false);
+        return;
+      }
+      if (kind === "horizonte") {
+        window.FBSStore.setHorizon(Number(act.getAttribute("data-n")));
+        render(false);
+        return;
+      }
+      if (kind === "fantasma") {
+        window.FBSStore.toggleGhost(act.getAttribute("data-id"));
+        state.toast = "El disponible real cambió";
+        render(false);
+        return;
+      }
+      if (kind === "camino") { window.FBSStore.setCamino(act.getAttribute("data-etapa")); render(false); return; }
+      if (kind === "banco") { window.FBSStore.setBanco(!window.FBSStore.get().banco); render(false); return; }
+      if (kind === "escenario") { window.FBSStore.setScenario(act.getAttribute("data-esc")); render(false); return; }
+      if (kind === "faq") { window.FBSStore.toggleFaq(act.getAttribute("data-faq")); render(false); return; }
+      if (kind === "palette") { state.palette = !state.palette; state.menu = false; render(false); return; }
+      if (kind === "ir") {
+        var targetId = act.getAttribute("data-id");
+        state.palette = false;
+        state.screen = "login";
+        if (location.hash !== "#login") location.hash = "login";
+        else render();
+        setTimeout(function () {
+          var el = document.getElementById(targetId);
+          if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 50);
+        return;
+      }
+      if (kind === "permitir") { state.afford = true; state.palette = false; render(false); return; }
+      if (kind === "cerrar-afford") { state.afford = false; render(false); return; }
+      if (kind === "privacidad-info") { state.privacyInfo = !state.privacyInfo; render(false); return; }
+      if (kind === "casa") {
+        if (state.entered) go("inicio");
+        else { var home = document.getElementById("entrada"); if (home) home.scrollIntoView({ behavior: "smooth" }); }
+        return;
+      }
+      if (kind === "pilar") {
+        var pilar = act.getAttribute("data-pilar");
+        if (pilar === "ejemplo") { enterSession("valeria@ejemplo.com", "Valeria", "Entraste con el ejemplo de Valeria"); return; }
+        if (pilar === "paso") { var paso = document.getElementById("camino"); if (paso) paso.scrollIntoView({ behavior: "smooth" }); return; }
+        var card = document.querySelector(".login-card");
+        if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+      if (kind === "comprometer" && state.quote) {
+        var quote = state.quote;
+        var mensual = quote.meses > 1 ? Math.round(quote.monto / quote.meses) : quote.monto;
+        window.FBSStore.addMove({
+          nombre: quote.nombre,
+          monto: mensual,
+          fecha: "2026-12-10",
+          tipo: quote.meses > 1 ? "recurrente" : "proximo",
+          categoria: "Otro"
+        });
+        state.afford = false;
+        state.quote = null;
+        state.toast = "Compromiso agregado";
+        if (!state.entered) enterSession("valeria@ejemplo.com", "Valeria", "Compromiso agregado al mes de Valeria");
+        else render(false);
+        return;
+      }
+      if (kind === "csv") {
+        var blob = new Blob([window.FBSStore.csv()], { type: "text/csv" });
+        var link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = "financial-blind-spots.csv";
+        link.click();
+        state.toast = "Resumen descargado";
+        render(false);
+        return;
+      }
+      if (kind === "posponer") {
+        window.FBSStore.postpone(act.getAttribute("data-id"));
+        state.toast = "Cobro pospuesto 7 días";
+        render(false);
+        return;
+      }
+      if (kind === "editar") {
+        state.editing = act.getAttribute("data-id");
+        state.modal = true;
+        render(false);
+        return;
+      }
+      if (kind === "borrar") {
+        state.undo = window.FBSStore.removeMove(act.getAttribute("data-id"));
+        state.toast = "Registro eliminado";
+        render(false);
+        return;
+      }
+      if (kind === "deshacer") {
+        window.FBSStore.restoreMove(state.undo);
+        state.undo = null;
+        state.toast = "Registro restaurado";
+        render(false);
+        return;
+      }
+      if (kind === "editar-saldo") { state.editingSaldo = true; render(false); return; }
+      if (kind === "guardar-saldo") {
+        var inputSaldo = document.querySelector("[name=saldo-hoy]");
+        window.FBSStore.setSaldo(inputSaldo ? inputSaldo.value : 0);
+        state.editingSaldo = false;
+        state.toast = "Saldo actualizado";
+        render(false);
+        return;
+      }
+      if (kind === "plantilla") {
+        state.plantilla = act.getAttribute("data-plantilla");
+        render(false);
+        return;
+      }
       if (kind === "salir") { logout(); return; }
       if (kind === "privacidad") {
         state.privacy = !state.privacy;
@@ -689,15 +1007,12 @@
       if (kind === "pedir-reset") { state.menu = false; state.askReset = true; render(false); return; }
       if (kind === "reiniciar-no") { state.askReset = false; render(false); return; }
       if (kind === "reiniciar-si") {
-        state.extras = [];
-        state.paid = {};
+        window.FBSStore.resetProfile();
         state.usoSpotify = "poco";
         state.usoGym = "poco";
         state.filtro = "todos";
-        state.simular = false;
         state.askReset = false;
-        state.toast = "Datos de ejemplo restaurados";
-        saveData();
+        state.toast = "Datos del perfil restaurados";
         render(false);
         return;
       }
@@ -706,9 +1021,8 @@
     }
     var paid = e.target.closest("[data-paid]");
     if (paid) {
-      state.paid[paid.getAttribute("data-paid")] = true;
+      window.FBSStore.pay(paid.getAttribute("data-paid"));
       state.toast = "Marcado como pagado";
-      saveData();
       render(false);
       return;
     }
