@@ -354,15 +354,24 @@
   function floats() {
     var html = "";
     if (!state.cookies) {
-      var note = state.cookieNote ? "<p>" + esc(state.cookieNote) + "</p>" : "<p>Esta visita solo recuerda que aceptaste. No guarda tu correo ni los números del ejemplo.</p>";
-      html += '<aside class="float-note" role="dialog" aria-label="Cookies"><p><strong>Cookies de esta sesión.</strong></p>' + note +
-        '<div class="cookie-actions"><button type="button" class="btn" data-cookie="aceptar">Aceptar</button>' +
-        '<button type="button" class="btn-ghost" data-cookie="rechazar">Ahora no</button></div></aside>';
+      html += '<div class="cookie-lock"><aside class="cookie-card" role="dialog" aria-modal="true" aria-labelledby="cookie-title">' +
+        '<p class="kicker">Cookies</p><h2 id="cookie-title">Aviso de esta sesión</h2>' +
+        "<p>Esta visita solo recuerda que aceptaste seguir. No guarda tu correo, tu contraseña ni los números del ejemplo.</p>" +
+        "<p>El aviso se queda hasta que aceptes.</p>" +
+        '<button type="button" class="btn" data-cookie="aceptar">Aceptar</button></aside></div>';
     } else if (state.entered && state.intro) {
       html += '<aside class="float-note" role="dialog" aria-label="Sobre la app"><p><strong>Sobre esta app.</strong> Vas a ver el ejemplo de Valeria. El menú de la izquierda cambia de sección. Nada de lo que toques se guarda.</p>' +
         '<button type="button" class="btn" data-intro="1">Entendido</button></aside>';
     }
     return html;
+  }
+
+  function lockCookies() {
+    document.body.classList.toggle("cookies-locked", !state.cookies);
+    if (!state.cookies) {
+      var accept = document.querySelector("[data-cookie='aceptar']");
+      if (accept) accept.focus();
+    }
   }
 
   function render(scroll) {
@@ -374,6 +383,7 @@
       document.title = "Bienvenida — Financial Blind Spots";
       root.innerHTML = guideShell() + floats();
       window.scrollTo(0, 0);
+      lockCookies();
       return;
     }
     if (!state.entered || state.screen === "login") {
@@ -382,6 +392,7 @@
       document.title = "Iniciar sesión — Financial Blind Spots";
       root.innerHTML = loginShell() + floats();
       window.scrollTo(0, scroll === false ? kept : 0);
+      lockCookies();
       return;
     }
     document.documentElement.className = "";
@@ -391,6 +402,7 @@
     document.body.className = app ? "is-app" : "is-gate";
     root.innerHTML = (app ? appShell(body) : gateShell(body)) + floats();
     if (scroll !== false) window.scrollTo(0, 0);
+    lockCookies();
   }
 
   function go(id) {
@@ -472,6 +484,15 @@
     submitAuth(form);
   });
 
+  document.addEventListener("keydown", function (e) {
+    if (state.cookies) return;
+    if (e.key === "Escape" || e.key === "Tab") {
+      e.preventDefault();
+      var accept = document.querySelector("[data-cookie='aceptar']");
+      if (accept) accept.focus();
+    }
+  });
+
   document.getElementById("app").addEventListener("click", function (e) {
     var jump = e.target.closest("[data-jump]");
     if (jump) {
@@ -505,9 +526,6 @@
         try { sessionStorage.setItem("fbs-cookies", "1"); } catch (err) {}
         if (!state.entered) state.screen = "login";
         render();
-      } else {
-        state.cookieNote = "Si aceptas, no te volvemos a mostrar este aviso en esta visita.";
-        render(false);
       }
       return;
     }
