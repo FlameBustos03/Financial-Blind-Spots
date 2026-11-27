@@ -309,10 +309,10 @@
       '<span class="pig-live"><img class="login-mark" src="img/logo-fbs.jpg" alt="Logotipo de Financial Blind Spots, una alcancía en naranja"><i class="pig-coin" aria-hidden="true"></i></span>' +
       '<p class="login-pill">Sin conectar el banco</p>' +
       "<h1>Financial Blind Spots</h1>" +
-      '<p class="login-lead">El número de hoy no dice lo que ya viene.</p>' +
+      '<p class="login-lead">El número de <em>hoy</em> no dice lo que ya viene.</p>' +
       '<p class="login-deck">Tú anotas lo que entra y lo que sale. Aquí se junta lo que, compra por compra, no se nota.</p>' +
       '<p class="motto">PIENSA MEJOR. GASTA INTELIGENTE.</p>' +
-      '<a class="login-cue" href="#producto" data-jump="producto">Conoce cómo funciona</a></div>' +
+      '<a class="login-cue" href="#producto" data-jump="producto">Conoce cómo funciona <span aria-hidden="true">→</span></a></div>' +
       '<div class="login-panel"><div class="login-card">' +
       '<div class="login-switch" role="tablist">' +
       '<button type="button" data-auth="entrar" class="' + entrarOn + '">Iniciar sesión</button>' +
