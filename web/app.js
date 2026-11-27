@@ -190,17 +190,25 @@
       leakRow("7%", "Transporte", "$680", "El punto de comparación, no la fuga.") +
       "</div></aside></section>" +
 
-      '<section class="feat-block" id="claro">' +
-      '<div class="feat-intro"><p class="chapter-index">Tres cosas, no dieciocho</p>' +
-      "<h2>Menos promesas. El mes, a la vista.</h2>" +
-      "<p>No hay chat, ni inversiones, ni una lista larga de funciones. Hay fugas, hábitos y lo que ya viene. Cada cifra de abajo sale del mismo mes de ejemplo.</p></div>" +
-      '<div class="feat-grid">' +
-      '<article class="feat-card"><p>01</p><h3>Fugas</h3><p>El café de $990 y el Oxxo de $540 se sienten chicos. Juntos son $1,530.</p></article>' +
-      '<article class="feat-card"><p>02</p><h3>Hábitos</h3><p>En septiembre apartaba $1,600. Este mes, $1,203. Ganar más no se volvió ahorro.</p></article>' +
-      '<article class="feat-card"><p>03</p><h3>Futuro</h3><p>En 14 días entran $1,348. Hoy se ven $1,203. La diferencia ya está fechada.</p></article>' +
-      '<article class="feat-card"><p>04</p><h3>Suscripciones</h3><p>Spotify lleva meses quieto. El gimnasio, dos visitas. Tú dices si se pausan.</p></article>' +
-      '<article class="feat-card"><p>05</p><h3>Sin el banco</h3><p>Los números los anotas tú. No pedimos usuario, contraseña ni acceso a la cuenta.</p></article>' +
-      '<article class="feat-card"><p>06</p><h3>Un solo paso</h3><p>El primero es uno: pausar Spotify son $299 al mes, no cinco avisos iguales.</p></article>' +
+      '<section class="path-block" id="camino">' +
+      '<div class="feat-intro"><p class="chapter-index">De dónde sales a dónde vas</p>' +
+      "<h2>Tres marcas. El mismo mes.</h2>" +
+      "<p>Primero el número de hoy. Luego la meta que ya empezó. Al final, un solo paso. Cada cifra sale del mes de Valeria.</p></div>" +
+      '<ol class="path">' +
+      "<li><span>01</span><h3>El punto de partida</h3><p>Hoy hay $1,203. Ya vienen $1,348. El mes se ve justo, no holgado.</p></li>" +
+      "<li><span>02</span><h3>La meta ya empezó</h3><p>Viaje de fin de semestre: $600 de $3,000. Ya va al 20%.</p>" +
+      '<div class="meter"><span>Viaje</span><i style="--w:20%"></i><b class="num">20%</b></div></li>' +
+      "<li><span>03</span><h3>El siguiente paso</h3><p>Pausar Spotify son $299 al mes. Lleva tres meses sin usarse. Tú decides.</p></li>" +
+      "</ol></section>" +
+
+      '<section class="whatif" id="ysi">' +
+      '<div class="feat-intro"><p class="chapter-index">Si cambias una cosa</p>' +
+      "<h2>¿Y si…?</h2>" +
+      "<p>No es un consejo ni se guarda. Es la cuenta del mismo mes, con un cambio a la vez.</p></div>" +
+      '<div class="whatif-grid">' +
+      '<article class="feat-card"><p>Cafés</p><h3>A la mitad</h3><p class="panel-num num small">+$765</p><p>Este mes. En seis meses, $4,590.</p></article>' +
+      '<article class="feat-card"><p>Spotify</p><h3>Pausarlo</h3><p class="panel-num num small">+$299</p><p>Tres meses sin abrirse.</p></article>' +
+      '<article class="feat-card"><p>Gimnasio</p><h3>Pausarlo</h3><p class="panel-num num small">+$399</p><p>Dos visitas este mes.</p></article>' +
       "</div></section>" +
 
       '<section class="band" id="fugas">' +

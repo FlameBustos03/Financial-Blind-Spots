@@ -60,6 +60,11 @@ window.FBSPages = function (state, api) {
       '<section class="product-panel slim"><p class="kicker">Viaje fin de semestre</p>' +
       '<p class="panel-num num small">$600</p><p class="panel-why">De $3,000. Ya vas al 20%.</p>' +
       '<div class="meter"><span>Meta</span><i style="--w:20%"></i><b class="num">20%</b></div></section>' +
+      '<section class="product-panel slim"><p class="kicker">Si cambias una cosa</p><ul class="whatif-list">' +
+      "<li><span>Cafés a la mitad</span><strong class=\"num\">+$765</strong></li>" +
+      "<li><span>Pausar Spotify</span><strong class=\"num\">+$299</strong></li>" +
+      "<li><span>Pausar el gimnasio</span><strong class=\"num\">+$399</strong></li>" +
+      "</ul><p class=\"panel-why\">Este mes. Los cafés a la mitad, en seis meses, son $4,590. El ejemplo no se mueve.</p></section>" +
       "</div></div>" +
       '<section class="findings"><div class="findings-head"><h2>Si quieres el detalle</h2><p>Los cinco avisos siguen aquí. El primero ya está arriba: pausar lo que no se usa.</p></div><div class="spots">' +
       spot("gastos", "Fuga", "Gastos pequeños que no ves", "Cafés y Oxxo suman " + mxn(1530) + " este mes.") +

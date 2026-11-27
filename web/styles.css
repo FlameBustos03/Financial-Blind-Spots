@@ -925,7 +925,16 @@ button, a, .spot, .chip, .side button, .login-mark, .figure-panel, .login-card, 
   padding-bottom: 16px;
 }
 .story p { text-align: left; }
-.story-hero, .band, .feat-block, .case-strip { padding: 36px 0; border-top: 1px solid #fff; }
+.story-hero, .band, .path-block, .whatif, .case-strip { padding: 36px 0; border-top: 1px solid #fff; }
+.path, .whatif-list { list-style: none; margin: 22px 0 0; padding: 0; }
+.path { display: grid; gap: 12px; }
+.path li, .whatif-list li { border: 1px solid #fff; padding: 16px; }
+.path li span, .feat-card p:first-child { letter-spacing: 0.16em; font-size: 0.75rem; }
+.path h3, .feat-card h3 { margin: 8px 0; font-size: 1.45rem; font-weight: 500; }
+.path p, .whatif-list { margin: 0; }
+.whatif-grid { display: grid; gap: 12px; margin-top: 22px; }
+.whatif-list li { display: flex; justify-content: space-between; gap: 12px; border-width: 0 0 1px; padding: 10px 0; }
+.whatif-list strong { font-weight: 500; }
 .story-copy > p, .feat-intro > p, .band-copy > p, .case-strip > p { max-width: 38rem; font-size: 1.08rem; }
 .stat-row, .case-strip ul { list-style: none; margin: 22px 0 0; padding: 0; display: grid; gap: 0; }
 .stat-row li, .case-strip li { border-top: 1px solid #fff; padding: 12px 0; }
@@ -978,7 +987,7 @@ button, a, .spot, .chip, .side button, .login-mark, .figure-panel, .login-card, 
 .charge-list span { width: 4.2rem; letter-spacing: 0.08em; text-transform: uppercase; font-size: 0.75rem; }
 .charge-list strong { flex: 1; }
 .charge-sum { font-size: 1.05rem; }
-.case-strip h2 { max-width: 18ch; }
+.case-strip h2, .whatif h2 { max-width: 16ch; }
 .home-grid { display: grid; gap: 16px; }
 .next-step { border: 1px solid #fff; box-shadow: 8px 8px 0 #fff; padding: 16px; }
 .next-step h2 { font-size: 2rem; font-weight: 500; margin: 0 0 8px; max-width: none; background: none; padding: 0; }
@@ -996,7 +1005,8 @@ button, a, .spot, .chip, .side button, .login-mark, .figure-panel, .login-card, 
   .story { padding: 12px 8vw 24px; }
   .story h2 { font-size: 4.4rem; }
   .story-hero, .band { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(300px, 0.9fr); gap: 48px; align-items: center; padding: 64px 0; }
-  .feat-block, .case-strip { padding: 64px 0; }
+  .path-block, .whatif, .case-strip { padding: 64px 0; }
+  .path, .whatif-grid { grid-template-columns: repeat(3, 1fr); }
   .product-panel { margin-top: 0; }
   .feat-grid { grid-template-columns: repeat(3, 1fr); }
   .band.flip .band-copy { order: 2; }
