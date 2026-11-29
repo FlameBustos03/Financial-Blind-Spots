@@ -902,6 +902,10 @@ body.is-private .meter b {
 .sync-badge { display: inline-flex; align-items: center; gap: 6px; margin-left: 8px; color: var(--muted); letter-spacing: 0; text-transform: none; font-weight: 600; }
 .sync-badge i { width: 8px; height: 8px; border-radius: 50%; background: var(--good); display: inline-block; }
 .impact-compare { display: flex; justify-content: space-between; gap: 12px; }
+.impact-compare div { display: flex; flex-direction: column; gap: 2px; }
+.impact-compare div:last-child { text-align: right; }
+.impact-compare span { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.impact-compare b { font-size: 20px; }
 .bank-list { display: grid; gap: 8px; margin: 12px 0 16px; }
 .bank { display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 12px; }
 .bank div { flex: 1; }
