@@ -89,13 +89,13 @@ p { color: var(--muted); }
   padding: 0;
   text-align: left;
 }
-.brand img, .hero-brand img, .side-logo, .footer-brand img, .login-mark, .pig-live-sm img {
+.brand img, .hero-brand img, .side-logo, .footer-brand img, .login-mark, .pig-live-sm img, .logo-mark {
   width: 40px;
   height: 40px;
   border-radius: 12px;
-  object-fit: cover;
-  background: var(--brand-soft);
-  border: 1px solid var(--brand-border);
+  object-fit: contain;
+  background: transparent;
+  border: 0;
   box-shadow: none;
 }
 .brand strong, .hero-brand strong, .side-name, .footer-brand strong {
@@ -543,8 +543,9 @@ body.cookies-locked #app > :not(.cookie-lock) { pointer-events: none; user-selec
   pointer-events: none;
   animation: coinDrop 3.8s ease-in infinite;
 }
-.pig-live .login-mark, .pig-live-sm img { animation: pigHop 3.8s ease-in-out infinite; transform-origin: 50% 80%; }
+.pig-live .login-mark, .pig-live .logo-mark, .pig-live-sm img { animation: pigHop 3.8s ease-in-out infinite; transform-origin: 50% 80%; }
 .pig-live-sm .pig-coin { width: 8px; height: 8px; }
+.pig-live .pig-coin { display: none; }
 @keyframes coinDrop {
   0% { transform: translate(-16px, -28px); opacity: 0; }
   12% { opacity: 1; }
@@ -556,7 +557,7 @@ body.cookies-locked #app > :not(.cookie-lock) { pointer-events: none; user-selec
   42% { transform: translateY(-6px); }
   52% { transform: translateY(0); }
 }
-.pig-live:hover .login-mark { animation-duration: 1.1s; }
+.pig-live:hover .login-mark, .pig-live:hover .logo-mark { animation-duration: 1.1s; }
 
 @media (min-width: 800px) {
   .feat-grid, .whatif-grid, .path, .stat-row { grid-template-columns: repeat(3, 1fr); }

@@ -1,6 +1,11 @@
 (function () {
   "use strict";
 
+  var LOGO_SRC = "img/logo-fbs.png";
+  function logoImg(cls, alt) {
+    return '<img class="logo-mark' + (cls ? " " + cls : "") + '" src="' + LOGO_SRC + '" alt="' + (alt || "Logotipo de Financial Blind Spots") + '">';
+  }
+
   var ORDER = [
     "login", "guia", "bienvenida", "como", "registro", "inicio", "gastos",
     "suscripciones", "impulsivas", "habitos", "futuro", "oportunidad", "configuracion"
@@ -132,7 +137,7 @@
 
   function appShell(body) {
     var tabs = [["inicio", "Inicio"], ["gastos", "Puntos ciegos"], ["habitos", "Hábitos"], ["futuro", "Futuro"]];
-    return '<div class="shell"><aside class="side"><div class="side-head"><img class="side-logo" src="img/logo-fbs.jpg" alt="Logotipo de Financial Blind Spots"><div><span class="side-name">Valeria</span><span class="side-meta">Noviembre 2026</span></div></div><nav aria-label="Secciones">' +
+    return '<div class="shell"><aside class="side"><div class="side-head">' + logoImg("side-logo") + '<div><span class="side-name">Valeria</span><span class="side-meta">Noviembre 2026</span></div></div><nav aria-label="Secciones">' +
       sideButton("inicio", "Inicio") +
       sideButton("gastos", "Puntos ciegos") +
       sideButton("suscripciones", "Suscripciones", true) +
@@ -141,7 +146,7 @@
       sideButton("habitos", "Hábitos") +
       sideButton("futuro", "Futuro") +
       sideButton("configuracion", "Cuentas") +
-      '</nav><div class="side-foot">' + profileBlock() + '</div></aside><div class="stage"><header class="mob-bar"><button type="button" class="brand" data-go="inicio"><img src="img/logo-fbs.jpg" alt=""><span><strong>Financial Blind Spots</strong><em>Valeria</em></span></button>' + profileBlock() + '</header><main class="page">' +
+      '</nav><div class="side-foot">' + profileBlock() + '</div></aside><div class="stage"><header class="mob-bar"><button type="button" class="brand" data-go="inicio">' + logoImg() + '<span><strong>Financial Blind Spots</strong><em>Valeria</em></span></button>' + profileBlock() + '</header><main class="page">' +
       subnav() + body + '</main></div><nav class="tabs" aria-label="Secciones">' +
       tabs.map(function (t) {
         return '<button type="button" data-go="' + t[0] + '"' + (tabOn(t[0]) ? ' class="active"' : "") + ">" + t[1] + "</button>";
@@ -377,7 +382,7 @@
   function footer() {
     return '<section class="story faq-block" id="faq">' + faqBlock() + '</section><footer class="site-footer" id="pie"><div class="footer-top"><div class="footer-brand">' +
       '<p class="footer-links"><button type="button" data-jump="producto">Cómo funciona</button><button type="button" data-jump="camino">El camino</button><button type="button" data-jump="ysi">¿Y si…?</button><button type="button" data-act="privacidad-info">Privacidad, en tu navegador</button><button type="button" data-act="demo">Probar a Valeria</button></p>' +
-      '<span class="pig-live pig-live-sm"><img src="img/logo-fbs.jpg" alt="Logotipo de Financial Blind Spots"><i class="pig-coin" aria-hidden="true"></i></span>' +
+      '<span class="pig-live pig-live-sm">' + logoImg() + '<i class="pig-coin" aria-hidden="true"></i></span>' +
       "<strong>Financial Blind Spots</strong>" +
       "<p>Hecho por Julian Bustos</p></div>" +
       '<div class="footer-cols">' +
@@ -574,7 +579,7 @@
     var cuentaOn = state.auth === "cuenta" ? " on" : "";
     return '<div class="entry"><section class="login" id="entrada">' +
       '<nav class="login-nav" aria-label="Secciones de la página">' +
-      '<a class="hero-brand" href="#entrada" data-act="casa"><img src="img/logo-fbs.jpg" alt=""><strong>Financial Blind Spots</strong></a>' +
+      '<a class="hero-brand" href="#entrada" data-act="casa">' + logoImg() + '<strong>Financial Blind Spots</strong></a>' +
       '<div class="hero-links">' +
       '<a href="#producto" data-jump="producto">Cómo funciona</a>' +
       '<a href="#camino" data-jump="camino">El camino</a>' +
@@ -584,7 +589,7 @@
       navAccount() +
       "</div></nav>" +
       '<div class="login-hero">' +
-      '<span class="pig-live"><img class="login-mark" src="img/logo-fbs.jpg" alt="Logotipo de Financial Blind Spots, una alcancía en naranja"><i class="pig-coin" aria-hidden="true"></i></span>' +
+      '<span class="pig-live">' + logoImg("login-mark", "Logotipo de Financial Blind Spots, una alcancía en naranja") + '<i class="pig-coin" aria-hidden="true"></i></span>' +
       '<p class="login-pill">Sin conectar el banco</p>' +
       '<p class="login-pill beta">Beta privada • Finanzas personales en México</p>' +
       "<h1>Financial Blind Spots</h1>" +
@@ -610,7 +615,7 @@
 
   function cookieWall() {
     var note = state.cookieNote ? '<p class="login-error" role="alert">' + esc(state.cookieNote) + "</p>" : "";
-    return '<section class="cookie-wall"><img class="login-mark" src="img/logo-fbs.jpg" alt="Logotipo de Financial Blind Spots">' +
+    return '<section class="cookie-wall">' + logoImg("login-mark") +
       '<p class="chapter-index">Antes de entrar</p><h1>Cookies de esta sesión</h1>' +
       "<p>Esta página guarda solo que aceptaste seguir. Sirve para no volver a preguntarte mientras la tengas abierta. No guarda tu correo, tu contraseña ni los números del ejemplo.</p>" +
       note +
@@ -619,7 +624,7 @@
   }
 
   function guideShell() {
-    return '<div class="gate"><header class="top"><button type="button" class="brand" data-go="guia"><img src="img/logo-fbs.jpg" alt="Logotipo de Financial Blind Spots"><span><strong>Financial Blind Spots</strong><em>Bienvenida</em></span></button></header>' +
+    return '<div class="gate"><header class="top"><button type="button" class="brand" data-go="guia">' + logoImg() + '<span><strong>Financial Blind Spots</strong><em>Bienvenida</em></span></button></header>' +
       '<main class="page guide"><p class="chapter-index">Para empezar</p><h1>Así se recorre esta página.</h1>' +
       "<p class=\"lede\">Es un ejemplo ya armado. No tienes que capturar tus propios datos.</p>" +
       '<ol class="guide-steps"><li><span>01</span><p>Primero ves la idea: qué busca Financial Blind Spots y cómo funciona.</p></li>' +
@@ -629,7 +634,7 @@
   }
 
   function gateShell(body) {
-    return '<div class="gate"><header class="top"><button type="button" class="brand" data-go="bienvenida"><img src="img/logo-fbs.jpg" alt="Logotipo de Financial Blind Spots, una alcancía en naranja"><span><strong>Financial Blind Spots</strong><em>Prototipo web</em></span></button></header><main class="page">' + body + "</main></div>";
+    return '<div class="gate"><header class="top"><button type="button" class="brand" data-go="bienvenida">' + logoImg("", "Logotipo de Financial Blind Spots, una alcancía en naranja") + '<span><strong>Financial Blind Spots</strong><em>Prototipo web</em></span></button></header><main class="page">' + body + "</main></div>";
   }
 
   function floats() {
