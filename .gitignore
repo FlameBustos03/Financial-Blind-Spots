@@ -1,0 +1,31 @@
+# Environment & local secrets
+.env
+.env*
+!.env.example
+*.local
+.local/
+
+# Keys, certificates & local databases
+*.pem
+*.key
+*.p12
+*.pfx
+*.sqlite
+*.db
+credentials.json
+service-account*
+
+# Dependencies, build & deploy artifacts
+node_modules/
+.vercel
+dist/
+build/
+.next/
+__pycache__/
+venv/
+.venv/
+
+# OS & backup archives
+.DS_Store
+*.log
+*.zip
